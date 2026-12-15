@@ -40,6 +40,10 @@ LOGOS = [
     (r"\bnotchnotes\b|NotchNotes", "notchnotes.png", "NotchNotes", ("notchnotes",)),
     (r"\b(?:feishu|lark)(?:\s+cli)?\b|飞书(?:\s*CLI)?", "feishu.png", "飞书", ("feishu", "lark", "飞书")),
     (r"(?:\bx\b|X 平台|推特)|Twitter", "x.png", "X", ("x", "twitter", "推特")),
+    (r"\boil[\s-]?ui(?:\s+pro)?\b|Oil UI", "oil-ui.png", "Oil UI", ("oil ui",)),
+    (r"\boil[\s-]?studio\b|Oil Studio", "oil-studio.png", "Oil Studio", ("oil studio",)),
+    (r"\bego[\s-]?lite\b|Ego Lite", "ego-lite.png", "Ego Lite", ("ego lite",)),
+    (r"\bselector\b|Selector", "selector.png", "Selector", ("selector",)),
 ]
 # 记录顺序：长名优先，避免 "Claude Code" 被 "Claude" 抢先
 ORDER = {"claude-code.png": 0, "codex-openai.png": 1, "github-copilot.png": 2, "nano-banana.png": 3,

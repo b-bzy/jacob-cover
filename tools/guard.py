@@ -128,7 +128,10 @@ def apply(cfg, *, style_root=None, check=False):
         hits = match_logos.match(texts, 1)
         if hits:
             hit = hits[0]
-            cfg["brand"] = {"path": hit["path"], "name": hit["name"], "text": "" if hit["in_title"] else hit["name"]}
+            title_text = " / ".join(lines)
+            in_title = match_logos.brand_in_title(title_text, hit)
+            cfg["brand"] = {"path": hit["path"], "name": hit["name"],
+                            "text": "" if in_title else hit["name"]}
             _note(notes, "brand", "auto", f'标题命中 {hit["name"]}，补品牌锚点')
     elif brand.get("path"):
         bp = Path(str(brand["path"])).expanduser()

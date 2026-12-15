@@ -53,7 +53,13 @@ def main():
 
 请按规则草拟 3 个封面主标题候选，覆盖不同角度（结论、对比、方法），全部两行、逐行断好。
 输出 JSON：{SCHEMA}"""
-    text = sn_api.chat_text(prompt, SYSTEM, model=a.model, temperature=0.6, max_tokens=800)
+    text = ""
+    for _ in range(2):
+        text = sn_api.chat_text(prompt, SYSTEM, model=a.model, temperature=0.6, max_tokens=4000)
+        if text and text.strip():
+            break
+    if not text.strip():
+        sys.exit("标题候选：模型返回空，稍后重试")
     data = sn_api.extract_json(text)
     cands = data.get("candidates", [])[:3]
     for c in cands:

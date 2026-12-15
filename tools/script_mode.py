@@ -71,7 +71,33 @@ def icon_list():
     return [f.name for f in sorted(ICONS.glob("*.png"))]
 
 
-def build_messages(args, transcript, style, scenes, icons, has_video):
+def sample_frames(video, work, n=6):
+    """均匀抽 n 帧低分辨率候选，给分析模型看“视频里有没有真实界面证据”。"""
+    out = work / "probe_frames"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("F*.jpg"):
+        f.unlink()
+    try:
+        dur = float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=nk=1:nw=1", str(video)], text=True).strip())
+    except Exception:
+        dur = 0.0
+    if dur <= 0:
+        return []
+    frames = []
+    for i in range(n):
+        ts = dur * (i + 0.5) / n
+        p = out / f"F{i+1}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-ss", f"{ts:.2f}", "-i", str(video), "-frames:v", "1",
+                        "-vf", "scale=640:-2", str(p)], check=False)
+        if p.exists():
+            frames.append({"label": f"F{i+1}", "path": str(p), "ts": round(ts, 1)})
+    return frames
+
+
+def build_messages(args, transcript, style, scenes, icons, has_video, frames=None):
     doc = style_doc(style)
     if args.title_lines:
         title_rule = (f'标题由作者定稿："{"|".join(args.title_lines)}"。你只给断行建议，'
@@ -91,6 +117,7 @@ def build_messages(args, transcript, style, scenes, icons, has_video):
    节点 ≤6；靠"其他/等等"凑数、要文字解释才懂的，换形状或改 list。
 - evidence：内容是真实界面/作品/数据，要看到实物 → 不需要文字行，交给本地裁块工具。
 - image：作者已手动选好截图。
+优先用证据：只要视频里出现真实软件界面、作品画廊、数据面板或实操画面，就优先选 evidence，把白板中间从抽象文字换成真实画面；只有内容天然是并列/流程清单、且没有更有说服力的实物画面时才用 list。
 判不准就 list；主词必须真的 2 个字。
 
 【风格与场景】固定风格 "{style}"（{doc.get('name','')}）。场景只能从这里选：
@@ -105,8 +132,11 @@ def build_messages(args, transcript, style, scenes, icons, has_video):
 - {title_rule}
 - 只返回 JSON。"""
 
+    forced = ""
+    if getattr(args, "board_type", None):
+        forced = f'\n白板形态已由操作者固定为：{args.board_type}（不必再判断形态，照此输出字段即可）。\n'
     user = f"""视频：{'有' if has_video else '无'}
-主题补充：{args.topic or '无'}
+主题补充：{args.topic or '无'}{forced}
 文稿：
 {transcript[:12000] or '（无文稿；信息不足时 board.type=evidence/image）'}
 
@@ -120,6 +150,21 @@ def build_messages(args, transcript, style, scenes, icons, has_video):
   "one_liner": "一句话观点（不上封面）",
   "notes": "为什么这么判"
 }}"""
+    frame_list = ", ".join(f"{f['label']}@{f['ts']}s" for f in (frames or []))
+    if frame_list:
+        user += f"""
+
+候选帧已附（按时间顺序）：{frame_list}
+先看帧再判形态：如果候选帧里有真实软件界面、结果面板、作品画廊或数据面板，
+优先 board.type=evidence（白板中间直接放这块真实画面），并在 notes 里写明哪一帧有哪一块完整证据；
+只有确实没有可用的实物画面时才用 list / diagram。"""
+    if frames:
+        content = [{"type": "text", "text": user}]
+        for f in frames:
+            content.append({"type": "text", "text": f"Frame {f['label']} ts={f['ts']}s"})
+            content.append({"type": "image_url",
+                            "image_url": {"url": sn_api.data_uri(Path(f["path"]), max_side=768, quality=80)}})
+        return [{"role": "system", "content": system}, {"role": "user", "content": content}]
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
@@ -129,9 +174,14 @@ def run_analysis(args, messages, work):
             json.dumps(messages, ensure_ascii=False, indent=2), encoding="utf-8")
         print("dry-run：已写请求，不调 API")
         return None
-    text = sn_api.chat(messages, model=args.analysis_model, temperature=0.2,
-                       max_tokens=3000, timeout=args.timeout,
-                       response_format={"type": "json_object"})
+    text = ""
+    for attempt in range(2):
+        text = sn_api.chat(messages, model=args.analysis_model, temperature=0.2,
+                           max_tokens=12000, timeout=args.timeout,
+                           response_format={"type": "json_object"})
+        if text and text.strip():
+            break
+        print(f"  分析返回空（第 {attempt + 1} 次），重试…")
     try:
         data = sn_api.extract_json(text)
     except Exception as e:
@@ -164,10 +214,13 @@ def evidence_config(args, analysis, work):
     header = (analysis.get("board") or {}).get("header", "")
     images = {}
     for aspect in args.aspects:
-        out = subprocess.run(
-            [sys.executable, str(HERE / "board_evidence.py"), "--video", str(args.video),
-             "--aspect", aspect, "--header", header, "--out", str(work / aspect)],
-            capture_output=True, text=True)
+        cmd = [sys.executable, str(HERE / "board_evidence.py"), "--video", str(args.video),
+               "--aspect", aspect, "--header", header, "--out", str(work / aspect)]
+        if getattr(args, "evidence_frame", 0):
+            cmd += ["--frame", str(args.evidence_frame)]
+        if getattr(args, "evidence_box", ""):
+            cmd += ["--box", args.evidence_box]
+        out = subprocess.run(cmd, capture_output=True, text=True)
         if out.returncode != 0:
             print(out.stdout, out.stderr, file=sys.stderr)
             raise SystemExit(f"证据白板失败（{aspect}）")
@@ -276,6 +329,10 @@ def main():
     ap.add_argument("--topic", default="")
     ap.add_argument("--style", default="ghibli")
     ap.add_argument("--board-image", default=None)
+    ap.add_argument("--board-type", default=None, choices=["list", "diagram", "evidence", "image"],
+                    help="强制白板形态；默认由分析模型决定（有真实界面时优先 evidence）")
+    ap.add_argument("--evidence-frame", type=int, default=0, help="证据白板：手动指定候选帧序号（1 起）")
+    ap.add_argument("--evidence-box", default="", help='证据白板：手动裁框 "x,y,w,h"（归一化）')
     ap.add_argument("--aspects", default="4x3,3x4,16x9")
     ap.add_argument("--output-dir", default="03_封面文件")
     ap.add_argument("--config-out", default=str(SKILL / "config.json"))
@@ -313,16 +370,43 @@ def main():
                                             encoding="utf-8")
         print(f"  离线分析：{a.analysis_json}")
     else:
+        frames = sample_frames(a.video, work) if a.video else []
+        if frames:
+            print(f"  分析附带 {len(frames)} 张候选帧")
         msgs = build_messages(a, transcript, a.style, scene_list(a.style),
-                              icon_list(), bool(a.video))
+                              icon_list(), bool(a.video), frames=frames)
         analysis = run_analysis(a, msgs, work)
         if analysis is None:
             return 0
 
+    if a.board_type:
+        analysis.setdefault("board", {})["type"] = a.board_type
+        if a.board_type == "evidence" and not (analysis.get("board") or {}).get("header"):
+            analysis["board"]["header"] = ""
+
     if not a.title_lines:
         print("标题未定稿，候选：")
-        for i, c in enumerate((analysis.get("title") or {}).get("candidates") or [], 1):
-            print(f"  {i}. {' / '.join(c)}")
+        cands = None
+        try:
+            cmd = [sys.executable, str(HERE / "title_draft.py"), "--json"]
+            if a.subtitle:
+                cmd += ["--text", a.subtitle]
+            elif a.topic:
+                cmd += ["--topic", a.topic]
+            else:
+                cmd = None
+            if cmd:
+                r = subprocess.run(cmd, capture_output=True, text=True)
+                if r.returncode == 0:
+                    cands = json.loads(r.stdout).get("candidates")
+        except Exception as e:
+            print(f"  [warn] title_draft 失败：{e}")
+        if not cands:
+            cands = [{"type": "?", "lines": c} for c in
+                     ((analysis.get("title") or {}).get("candidates") or [])]
+        for i, c in enumerate(cands[:3], 1):
+            lines = c.get("lines") or []
+            print(f"  {i}. [{c.get('type','?')}] {' / '.join(lines)}  —— {c.get('why','')}")
         print('确认后加 --title "第一行|第二行" 再跑；本次不落 config。')
         return 3
 

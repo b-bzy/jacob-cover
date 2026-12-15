@@ -1,6 +1,6 @@
 # 品牌 Logo 资产
 
-`brand-logos/` 里是 24 个 AI 产品的透明 PNG，迁移自 oil-cover，用来给封面做**品牌识别锚点**。
+`brand-logos/` 里是 28 个 AI 产品的透明 PNG，迁移自 oil-cover，用来给封面做**品牌识别锚点**。
 这些图是各自公司的商标，只作封面参考资产，不在本仓库 MIT 授权范围内（见 `NOTICE`）。
 
 ## 使用顺序
@@ -57,5 +57,9 @@
 | NotchNotes | `notchnotes.png` | 产品演示 |
 | 飞书 | `feishu.png` | 飞书 CLI / 多维表格 |
 | X | `x.png` | X 平台 |
+| Oil UI | `oil-ui.png` | Oil UI、前端设计 |
+| Oil Studio | `oil-studio.png` | Oil Studio 录屏剪辑 |
+| Ego Lite | `ego-lite.png` | Ego Lite 浏览器 |
+| Selector | `selector.png` | 元素选择器 |
 
 来源：Lobe Icons（MIT 图标集）、Simple Icons CDN、官方品牌页；商标归属见 `NOTICE`。

@@ -14,7 +14,7 @@ description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书
   - `ghibli` 宫崎骏·水彩田园（默认）· `ink` 国风水墨淡彩
   - 2026-12-15 废弃：`lineart` 极简单线、`editorial` 清爽科技杂志（归档在仓库 `_资料/废弃风格-2026-12-15/`）
 - 图标库：`icons/`（按视频实际用到的工具挑）
-- 品牌 Logo：`brand-logos/`（24 个 AI 产品的透明 PNG，迁移自 oil-cover；按主产品匹配，见 `tools/match_logos.py`）
+- 品牌 Logo：`brand-logos/`（28 个 AI 产品的透明 PNG，迁移自 oil-cover；按主产品匹配，见 `tools/match_logos.py`）
 - 配置：`config.json`（每次生成前更新标题/白板/图标）
 
 ## 模型与 Key
@@ -60,7 +60,7 @@ python3 tools/script_mode.py --video "…/02_视频文件/x.mp4" \
 ```
 
 - **不给 `--title`**：只打印 3 个候选并退出码 3，等作者定稿；不落 config。
-- 白板形态自动：`list` / `diagram` / `evidence`；`evidence` 会自动跑 `tools/board_evidence.py` 出三画幅裁块。
+- 白板形态自动：`list` / `diagram` / `evidence`。**分析阶段会先抽 6 张候选帧一起喂给多模态模型**（`deepseek-v4.1-flash`）：视频里出现真实界面/作品/数据面板时优先判 `evidence`，再自动跑 `tools/board_evidence.py` 出三画幅裁块。可用 `--board-type evidence` 强制，`--evidence-frame N --evidence-box "x,y,w,h"` 手动指定。
 - 场景缺背景自动用 SenseNova 补；没 key 回退风格包背景并提示。
 - 写完 config 依次跑 `layout.py`（内含 guard）→ `board_check.py`；退出码 `0`=三画幅全 PASS / `3`=有 FAIL。
 - 离线自测：`--analysis-json fake.json --no-render`（不调模型）。
