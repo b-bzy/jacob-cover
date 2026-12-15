@@ -77,13 +77,18 @@ Candidates (in time order):
 {labels}
 
 Pick:
+- ONE self-contained card / floating dialog / result panel with its own complete border — the kind of
+  block that still reads when shown small. If the frame shows a floating card/dialog in front of a
+  slide or workspace, crop ONLY that card: exclude the slide behind it, its arrow, side lists and
+  every surrounding background text.
 - a block with its own complete border/background: one panel, one result card, a 2-3 card gallery, a
   comparison view, or one large chart with a readable headline.
 - prefer the frame where the block is LARGEST and sharpest; ties go to the more on-topic one.
 - the block must already be FULLY inside the frame with visible margins on all four sides; never pick a block whose glyphs run to the frame edge (they are cut off in the source).
+- prefer fewer, larger glyphs over rich small text: a clean 3-row card beats a dense slide/wall of text.
 
 Reject:
-- multi-column small-text tables, whole multi-pane workspaces, toolbars, timelines, sidebars;
+- multi-column small-text tables, dense text slides, whole multi-pane workspaces, toolbars, timelines, sidebars;
 - people / webcam bubbles / subtitles / watermarks / loading or blank pages;
 - blocks cropped at the source frame's own edges (left/right/top/bottom) — glyphs touching the frame border are already cut;
 - decorative large type scattered on a canvas, lyric-style text (it is not "a block").
@@ -91,7 +96,8 @@ Reject:
 Crop:
 - normalized 0-1 box, x/y = top-left, w/h = size; shortest side >= 0.40 of the frame;
 - leave 6% margin around the block on all sides; the box must fully contain the block's four edges;
-- follow the block's natural border, never cut a glyph in half; do not force a fixed aspect ratio.
+- follow the block's natural border, never cut a glyph in half; do not force a fixed aspect ratio;
+- crop tight to the chosen card: do not include background slide text or the workspace around it.
 - Selection is decoupled from cleanup: never switch frames because a URL bar or a price tag appears;
   the cleanup happens later.
 
@@ -159,3 +165,14 @@ def evidence_rebuild_prompt(aspect: str, header: str = "") -> str:
         "Avoid: dark background, tilted cards, drop shadows, extra panels, decorative blobs, dense tiny text walls.",
         "Return exactly one flat content-card image.",
     ])
+
+
+def tighten_prompt(header: str = "") -> str:
+    """第二轮：在已选中的裁块里，再把单个主卡片抠紧（去掉周围背景文字/箭头/侧栏）。"""
+    hint = f' The main card may carry the label "{header}".' if header else ""
+    return ("This image is a crop from a video screenshot." + hint + " Find the single self-contained "
+            "card / panel / dialog that is the main subject. Return ONLY its tight bounding box normalized "
+            "to THIS image (0-1, origin top-left): {\"x\":..,\"y\":..,\"w\":..,\"h\":..}. "
+            "The box must include the whole card (its border, title and every row) and exclude background "
+            "slide text, arrows, sidebars, webcam bubbles, subtitles and other blocks. "
+            "If there is no single clean card, return the whole image (0,0,1,1). Return JSON only.")

@@ -164,6 +164,7 @@ python3 tools/preflight.py record --style ink \
 
    ```bash
    python3 tools/board_evidence.py --video <视频> --aspect 4x3 --header "<可选眉标>"
+   python3 tools/evidence_style.py --input <裁块> --style <风格包> --mode ai --out <成品>   # 风格统一（默认 ai；失败退 local）
    ```
 
    它做四步：本地预筛（降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取最清晰帧）→

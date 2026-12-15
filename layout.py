@@ -136,7 +136,9 @@ def board_image_face(src, w, h, fit=None):
         # 完整显示：整图缩放进白板，空余补透明（窗口栏底色透出），绝不裁内容
         k = min(w / im.width, h / im.height)
         small = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
-        canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        # 补边用风格包白板底色（不能透明：合成时透明会被当黑）
+        fill = hex_rgba(THEME.get("board_fill", "#FFFCF6"))
+        canvas = Image.new("RGBA", (w, h), fill)
         canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
         im = canvas
     else:

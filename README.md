@@ -94,7 +94,7 @@ python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Log
 | `styles/<包>/scenes/<场景>/` | 每片一景的背景（三画幅） |
 | `icons/` | 工具图标（透明 PNG） |
 | `references/` | 白板形态、证据白板、提示词骨架（抽帧/背景/配图）、品牌资产、背景场景 prompt、十类场景参考图、新形状设计方法 |
-| `tools/` | 脚本模式（`script_mode.py`）、启动体检、config 体检、标题候选、Logo 匹配、证据抽帧选块、白板几何体检、风格板、多风格预览、风格包与场景构建 |
+| `tools/` | 脚本模式（`script_mode.py`）、启动体检、config 体检、标题候选、Logo 匹配、证据抽帧选块 + 风格统一（`evidence_style.py`）、白板几何体检、风格板、多风格预览、风格包与场景构建 |
 
 ## 硬规则（引擎内置）
 

@@ -250,8 +250,27 @@ def evidence_config(args, analysis, work):
         if out.returncode != 0:
             print(out.stdout, out.stderr, file=sys.stderr)
             raise SystemExit(f"证据白板失败（{aspect}）")
-        snippet = json.loads(out.stdout).get("config", {}).get("board", {})
-        images[aspect] = snippet.get("image")
+        # board_evidence 可能先在 stdout 打日志；取最后一个 JSON 对象
+        txt = out.stdout.strip()
+        j = txt.rfind("\n{")
+        snippet_txt = txt[j+1:] if j >= 0 else txt
+        snippet = json.loads(snippet_txt).get("config", {}).get("board", {})
+        raw = snippet.get("image")
+        mode = getattr(args, "evidence_style", "ai")
+        if raw and mode != "off":
+            styled = work / aspect / f"evidence_{aspect}_styled.png"
+            r2 = subprocess.run([sys.executable, str(HERE / "evidence_style.py"),
+                                 "--input", raw, "--style", args.style,
+                                 "--mode", mode, "--out", str(styled)],
+                                capture_output=True, text=True)
+            print("  " + (r2.stdout or r2.stderr).strip().splitlines()[-1])
+            if r2.returncode == 0 and styled.exists():
+                images[aspect] = str(styled)
+            else:
+                images[aspect] = raw
+                print(f"  [warn] {aspect} 风格统一失败，用原裁块", file=sys.stderr)
+        else:
+            images[aspect] = raw
         print(f"  evidence {aspect} -> {images[aspect]}")
     return {"type": "evidence", "header": header, "images": images}
 
@@ -358,6 +377,8 @@ def main():
     ap.add_argument("--board-type", default=None, choices=["list", "diagram", "evidence", "image"],
                     help="强制白板形态（evidence 需要 state.json 未禁用）")
     ap.add_argument("--evidence-frame", type=int, default=0, help="证据白板：手动指定候选帧序号（1 起）")
+    ap.add_argument("--evidence-style", default="ai", choices=["ai", "local", "off"],
+                    help="证据块风格统一：local=本地暖调+纸纹+墨边（默认，文字 100%% 保真）；ai=U1 风格迁移；off=原样")
     ap.add_argument("--evidence-box", default="", help='证据白板：手动裁框 "x,y,w,h"（归一化）')
     ap.add_argument("--aspects", default="4x3,3x4,16x9")
     ap.add_argument("--output-dir", default="03_封面文件")

@@ -5,8 +5,8 @@
   1. 本地预筛：ffmpeg 降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取每桶最清晰的一帧
   2. 多模态选块：DeepSeek flash 看候选帧，选出「最能证明主题的一块」，给出裁切框
   3. 裁块落盘：evidence_raw_<aspect>.png（原样裁块）
-  4. U1 重绘（默认开）：SenseNova U1-Pro 把裁块重绘成干净的"内容卡"（保留真实文字、
-     去掉浏览器栏/网址/价格/人像/字幕），写 evidence_<aspect>.png；--no-rebuild 可关
+  4. U1 重绘（可选，默认关）：--rebuild 时用 SenseNova U1-Pro 把裁块重绘成干净的"内容卡"；
+     默认保留真实裁块（内容保真优先），风格统一由 tools/evidence_style.py 负责
 
 用法：
   python3 tools/board_evidence.py --video <视频> --aspect 4x3
@@ -179,8 +179,10 @@ def main():
     ap.add_argument("--no-model", action="store_true", help="只做本地预筛，不调多模态")
     ap.add_argument("--frame", type=int, default=0, help="手动指定候选帧序号（1 起），跳过模型")
     ap.add_argument("--box", default="", help='手动裁框 "x,y,w,h"（归一化 0-1），跳过模型')
-    ap.add_argument("--rebuild", action=argparse.BooleanOptionalAction, default=True,
-                    help="用 U1-Pro 把裁块重绘成干净内容卡（默认开；--no-rebuild 用原始裁块）")
+    ap.add_argument("--tighten", action=argparse.BooleanOptionalAction, default=True,
+                    help="第二轮把选中的块再抠紧到单张卡片（默认开）")
+    ap.add_argument("--rebuild", action=argparse.BooleanOptionalAction, default=False,
+                    help="用 U1-Pro 把裁块重绘成干净内容卡（默认关：保留真实裁块，风格统一交给 evidence_style）")
     ap.add_argument("--rebuild-model", default=sn_api.IMAGE_MODEL)
     a = ap.parse_args()
 
@@ -246,6 +248,30 @@ def main():
         block = im.crop(box)
         raw_evidence = out / f"evidence_raw_{a.aspect}.png"
         block.save(raw_evidence)
+        tight_done = False
+        if getattr(a, "tighten", True) and not a.no_model and not a.frame and not a.box:
+            try:
+                tt = ""
+                for _ in range(2):
+                    tt = sn_api.chat_vision(prompt_framework.tighten_prompt(header), [raw_evidence],
+                                            model=a.model, max_tokens=4000, timeout=180,
+                                            response_format={"type": "json_object"})
+                    if tt and tt.strip():
+                        break
+                dd = sn_api.extract_json(tt)
+                tb = clamp_box(dd)
+                tx, ty, tw, th = tb
+                if 0.12 <= tw <= 0.99 and 0.12 <= th <= 0.99 and tw * th < 0.95:
+                    pad2 = 0.02
+                    x3 = max(0.0, tx - pad2); y3 = max(0.0, ty - pad2)
+                    w3 = min(1.0 - x3, tw + 2 * pad2); h3 = min(1.0 - y3, th + 2 * pad2)
+                    bw, bh = block.size
+                    block = block.crop((int(x3 * bw), int(y3 * bh),
+                                        int((x3 + w3) * bw), int((y3 + h3) * bh)))
+                    block.save(raw_evidence)
+                    tight_done = True
+            except Exception as e:
+                print(f"[warn] tighten 失败（{type(e).__name__}），保留第一轮裁块", file=sys.stderr)
         evidence = raw_evidence
         rebuilt = False
         if a.rebuild:
@@ -257,7 +283,7 @@ def main():
             "model": None if a.no_model else a.model, "frame": Path(chosen).stem,
             "crop": dict(zip(("x", "y", "w", "h"), crop)), "header": header,
             "reason": reason, "evidence": str(evidence),
-            "raw_evidence": str(raw_evidence), "rebuilt": bool(rebuilt),
+            "raw_evidence": str(raw_evidence), "tightened": tight_done, "rebuilt": bool(rebuilt),
             "rebuild_model": a.rebuild_model if rebuilt else None}
     (out / "board_evidence.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
