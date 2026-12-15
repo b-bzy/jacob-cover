@@ -177,6 +177,20 @@ def evidence_config(args, analysis, work):
     return {"type": "evidence", "header": header, "images": images}
 
 
+def resolve_output_dir(args):
+    """相对 output_dir 以视频所属作品目录为准（02_视频文件 → 作品根）；绝对路径原样用。"""
+    out = Path(args.output_dir)
+    if out.is_absolute():
+        return out
+    if args.video:
+        v = Path(args.video).resolve()
+        for p in v.parents:
+            if p.name == "02_视频文件":
+                return p.parent / out
+        return v.parent / out
+    return Path.cwd() / out
+
+
 def build_config(args, analysis, evidence_board=None):
     title = pick_lines(args.title_lines or (analysis.get("title") or {}).get("lines"))
     board = analysis.get("board") or {"type": "list"}
@@ -210,7 +224,7 @@ def build_config(args, analysis, evidence_board=None):
         "scene": analysis.get("scene") or "",
         "icons": valid_icons(analysis.get("icons")),
         "aspects": list(args.aspects),
-        "output_dir": args.output_dir,
+        "output_dir": str(resolve_output_dir(args)),
     }
     if analysis.get("brand"):
         cfg["brand"] = analysis["brand"]

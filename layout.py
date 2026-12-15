@@ -323,12 +323,14 @@ def build(cfg, aspect):
         brand_anchor(c, brand, m, top, brand_h, board_font)
         top += brand_h + int(H * 0.012)
 
-    # 白板钉在底部：底边固定，标题高度按剩余空间收缩，任何标题长度都不出画布
+    # 白板紧跟标题下方（旧版观感）：标题过长时按剩余高度收缩，
+    # 保证白板底边不超过 H-0.035H，绝不顶出画布
     bottom = int(H * 0.035)
-    board_y = H - bottom - bh
-    gap = int(H * 0.015)
-    max_h = board_y - gap - top - 30
+    max_board_y = H - bottom - bh
+    gap = int(H * 0.022)
+    max_h = max_board_y - gap - top - 30
     ty = title_block(c, m, top, colw, cfg["title"], font_path, max_h=max_h)
+    board_y = min(ty + gap, max_board_y)
 
     board_fit = "contain" if (btype == "evidence" or board.get("fit") == "contain") else None
     if btype in ("image", "diagram", "evidence"):
