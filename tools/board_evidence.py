@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""证据白板：从视频里抽帧，让多模态模型挑出最有说服力的一块画面，裁成白板内容。
+
+流程（与 oil-cover 的选帧逻辑同源，只把"整屏证据"换成"一块内容板块"）：
+  1. 本地预筛：ffmpeg 降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取每桶最清晰的一帧
+  2. 多模态选块：DeepSeek flash 看候选帧，选出「最能证明主题的一块」，给出裁切框
+  3. 裁块落盘：按白板比例裁成 evidence_<aspect>.png，写 board_evidence.json
+
+用法：
+  python3 tools/board_evidence.py --video <视频> --aspect 4x3
+  python3 tools/board_evidence.py --video <视频> --aspect 3x4 --frame-count 6 --header "实测 · 三栏"
+"""
+import argparse, json, os, shutil, subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SKILL = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(SKILL))
+import sn_api  # noqa: E402
+import prompt_framework  # noqa: E402
+import layout  # noqa: E402
+
+
+def ffmpeg_bin():
+    return shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
+
+
+def probe_duration(video):
+    out = subprocess.run([shutil.which("ffprobe") or "/opt/homebrew/bin/ffprobe", "-v", "error",
+                          "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(video)],
+                         capture_output=True, text=True, check=True)
+    return float(out.stdout.strip() or 0)
+
+
+def scan(video, out, fps, width=384):
+    scan_dir = out / "scan"; scan_dir.mkdir(parents=True, exist_ok=True)
+    for f in scan_dir.glob("scan_*.jpg"):
+        f.unlink()
+    subprocess.run([ffmpeg_bin(), "-y", "-v", "error", "-i", str(video),
+                    "-vf", f"fps={fps},scale={width}:-2", "-q:v", "5", "-an",
+                    str(scan_dir / "scan_%05d.jpg")], check=True)
+    return sorted(scan_dir.glob("scan_*.jpg"))
+
+
+def pick(files, out, fps, duration, want):
+    import numpy as np
+    from PIL import Image
+    scores = []
+    for idx, p in enumerate(files):
+        with Image.open(p) as im:
+            g = np.asarray(im.convert("L"), dtype=np.float32)
+        lap = (4.0 * g[1:-1, 1:-1] - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:])
+        ts = idx / fps
+        if duration > 0.1:
+            ts = min(ts, duration - 0.05)
+        scores.append({"ts": round(ts, 2), "mean": float(g.mean()), "std": float(g.std()),
+                       "sharp": float(lap.var())})
+    pool = [s for s in scores if 15 <= s["mean"] <= 248 and s["std"] >= 8] or scores
+    seg = duration / want if duration > 0 else 1
+    picks = []
+    for b in range(want):
+        lo, hi = b * seg, (b + 1) * seg
+        bucket = [s for s in pool if lo <= s["ts"] < hi]
+        if bucket:
+            picks.append(max(bucket, key=lambda s: s["sharp"]))
+    chosen = {p["ts"] for p in picks}
+    for s in sorted(pool, key=lambda s: s["sharp"], reverse=True):
+        if len(picks) >= want:
+            break
+        if s["ts"] not in chosen:
+            picks.append(s); chosen.add(s["ts"])
+    picks.sort(key=lambda s: s["ts"])
+    (out / "frame_selection_local.json").write_text(json.dumps(
+        {"scan_fps": fps, "sampled": len(scores), "picked": [p["ts"] for p in picks],
+         "detail": picks}, ensure_ascii=False, indent=2), encoding="utf-8")
+    return picks
+
+
+def extract(video, ts, dst):
+    subprocess.run([ffmpeg_bin(), "-y", "-v", "error", "-ss", f"{ts:.2f}", "-i", str(video),
+                    "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "2", str(dst)], check=True)
+
+
+def clamp_box(box):
+    x = max(0.0, min(0.95, float(box.get("x", 0))))
+    y = max(0.0, min(0.95, float(box.get("y", 0))))
+    w = max(0.12, min(1.0 - x, float(box.get("w", 0.8))))
+    h = max(0.12, min(1.0 - y, float(box.get("h", 0.6))))
+    return x, y, w, h
+
+
+def center_crop(img, ratio):
+    from PIL import Image
+    w, h = img.size
+    if w / h > ratio:
+        nw = int(h * ratio)
+        return img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    nh = int(w / ratio)
+    return img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+
+
+PROMPT_FRAMEWORK = True  # 提示词改由 tools/prompt_framework.py 生成
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--video", type=Path, required=True)
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--aspect", default="4x3", choices=list(layout.ASPECTS))
+    ap.add_argument("--frame-count", type=int, default=8)
+    ap.add_argument("--scan-fps", type=float, default=0.0)
+    ap.add_argument("--header", default="")
+    ap.add_argument("--model", default=sn_api.CHAT_MODEL)
+    ap.add_argument("--no-model", action="store_true", help="只做本地预筛，不调多模态")
+    ap.add_argument("--frame", type=int, default=0, help="手动指定候选帧序号（1 起），跳过模型")
+    ap.add_argument("--box", default="", help='手动裁框 "x,y,w,h"（归一化 0-1），跳过模型')
+    a = ap.parse_args()
+
+    if not a.video.exists():
+        sys.exit(f"视频不存在：{a.video}")
+    out = a.out or a.video.with_name(a.video.stem + ".frames")
+    out.mkdir(parents=True, exist_ok=True)
+
+    duration = probe_duration(a.video)
+    scan_fps = a.scan_fps or (2.0 if duration <= 300 else 1.0)
+    files = scan(a.video, out, scan_fps)
+    picks = pick(files, out, scan_fps, duration, max(2, a.frame_count))
+
+    frames_dir = out / "frames"; frames_dir.mkdir(exist_ok=True)
+    labels, paths = [], []
+    for i, p in enumerate(picks, 1):
+        dst = frames_dir / f"F{i}.jpg"
+        extract(a.video, p["ts"], dst)
+        labels.append(f"F{i} @ {p['ts']:.1f}s")
+        paths.append(dst)
+
+    chosen = paths[0]; crop = (0, 0, 1, 1); header = a.header; reason = "模型未参与：取最清晰帧"
+    manual = bool(a.frame or a.box)
+    if manual:
+        idx = max(1, min(len(paths), a.frame or 1))
+        chosen = paths[idx - 1]
+        if a.box:
+            vals = [float(v) for v in a.box.split(",")]
+            if len(vals) != 4:
+                sys.exit('--box 需要 "x,y,w,h" 四个数')
+            crop = clamp_box({"x": vals[0], "y": vals[1], "w": vals[2], "h": vals[3]})
+        reason = "手动指定"
+    elif not a.no_model:
+        text = sn_api.chat_vision(prompt_framework.evidence_prompt("\n".join(labels)), paths,
+                                  model=a.model, temperature=0.2, max_tokens=8000,
+                                  timeout=300, response_format={"type": "json_object"})
+        try:
+            data = sn_api.extract_json(text)
+            idx = int(str(data.get("frame", "F1")).strip().lstrip("Ff") or 1)
+            idx = max(1, min(len(paths), idx))
+            chosen = paths[idx - 1]
+            crop = clamp_box(data.get("crop") or {})
+            x, y, w, h = crop
+            pad = 0.05
+            crop = (max(0.0, x - pad), max(0.0, y - pad), min(1.0 - max(0.0, x - pad), w + 2 * pad), min(1.0 - max(0.0, y - pad), h + 2 * pad))
+            header = a.header or str(data.get("header", "")).strip()[:14]
+            reason = str(data.get("reason", ""))[:200]
+        except Exception as e:
+            (out / "model_raw.txt").write_text(text or "", encoding="utf-8")
+            print(f"[warn] 模型输出解析失败（{e}），原文见 {out/'model_raw.txt'}；用最清晰帧整幅", file=sys.stderr)
+
+    from PIL import Image
+    with Image.open(chosen) as im:
+        im = im.convert("RGB")
+        w, h = im.size
+        x, y, cw, ch = crop
+        box = (int(x * w), int(y * h), int((x + cw) * w), int((y + ch) * h))
+        block = im.crop(box)
+        evidence = out / f"evidence_{a.aspect}.png"
+        block.save(evidence)
+
+    meta = {"video": str(a.video), "aspect": a.aspect, "block_ratio": round(block.width / block.height, 3),
+            "model": None if a.no_model else a.model, "frame": Path(chosen).stem,
+            "crop": dict(zip(("x", "y", "w", "h"), crop)), "header": header,
+            "reason": reason, "evidence": str(evidence)}
+    (out / "board_evidence.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    snippet = {"board": {"type": "evidence", "image": str(evidence), "header": header or "要点 · 一张图"}}
+    print(json.dumps({"meta": meta, "config": snippet}, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

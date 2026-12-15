@@ -1,0 +1,116 @@
+# jacob-cover
+
+给口播视频生成三画幅封面：**4:3（B 站）· 3:4（小红书/抖音）· 16:9（视频号/快手/YouTube）**。
+
+版式由代码拼装（PIL），AI 只负责背景、人像和"从视频里选一块画面"——标题和文字 100% 逐字可控。
+
+![三画幅示例](styles/ghibli/sample.png)
+
+## 它做什么
+
+一条视频 → 三张封面，骨架固定、内容换件：
+
+- **标题**：代理先出 3 个 A/B 候选，作者定稿后锁定原文；只断行不改写
+- **白板**：四种形态——`list` 清单 / `diagram` 关系图（漏斗、分叉…）/ `evidence` 证据块（从视频里选一块真实画面）/ `image` 截图
+- **品牌 Logo**：`brand-logos/` 24 个产品图标，命中主产品就画在标题上方（纯图标）
+- **工具图标**：贴白板内容块尾部，3D 挤出效果
+- **人像**：风格包内置 `portrait.png`，画高 37.5%，右下角
+- **风格包**：`ghibli` 宫崎骏水彩田园（默认）、`ink` 国风水墨淡彩
+- **场景**：每片换一景（海岛 / 林间 / 雨町 / 夜月 / 花田…），避免连续两条同景
+
+## 安装
+
+```bash
+npx skills add b-bzy/jacob-cover
+```
+
+或手动放进宿主技能目录（Claude Code: `~/.claude/skills/`，Codex: `~/.codex/skills/`）。
+
+## 两种执行模式
+
+| | 脚本模式（默认） | Agent 自主模式 |
+| --- | --- | --- |
+| 怎么跑 | `tools/script_mode.py` | 代理按 `references/agent-native-flow.md` 自己跑 |
+| 分析 | DeepSeek V4.1 Flash（SenseNova chat） | 代理自身多模态 |
+| 背景 | SenseNova U1-Pro 缺哪张补哪张 | 宿主生图工具按 `references/背景场景.md` 出图 |
+| 依赖 | Python + Pillow + SenseNova key | 仅代理自身能力 |
+| 适合 | 批量、可复现 | 零 key、临时一条 |
+
+模式记在 `state.json`，设一次以后不问；随时可改。两种模式的标题定稿、硬规则、四形态、体检标准完全一致。
+
+```bash
+# 脚本模式（推荐）
+python3 tools/script_mode.py --video "…/02_视频文件/x.mp4" \
+    --subtitle "…/01_稿件/V1.md" --title "第一行|第二行"
+
+# 换默认模式
+python3 tools/preflight.py record --mode agent-native
+```
+
+不给 `--title` 时只打印 3 个候选并退出（码 3），等作者定稿。
+
+## 依赖
+
+- Python 3.9+、Pillow、numpy；`ffmpeg`（抽帧）
+- 多模态选块/起草标题：`deepseek-v4.1-flash`（SenseNova chat）
+- 生图（背景/人像/场景）：`sensenova-u1-pro`（SenseNova images）
+- Key 走 `SENSITIME_API_KEY`（或 `~/.dsh/.credentials.yaml`）
+- 抠像走 `rembg`（可选，仅换人像时需要）
+
+**日常出封面不需要生图 API**——引擎只做本地拼装；只有新增风格包、换场景、换人像、跑证据白板时才调模型。
+
+## 快速开始
+
+```bash
+cp config.example.json config.json
+# 编辑 config.json：title 两行、board 内容、style、scene、icons、output_dir
+python3 tools/guard.py config.json     # 只补缺、幂等，记 guard_notes.json
+python3 layout.py config.json
+```
+
+产物：`output_dir/正式封面_4x3.png`、`正式封面_3x4.png`、`正式封面_16x9.png`。
+
+三个可直接跑的辅助命令：
+
+```bash
+python3 tools/title_draft.py --text 01_稿件/口播稿.md          # 3 个 A/B 标题候选
+python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Logo 匹配
+python3 tools/board_evidence.py --video <视频> --aspect 4x3     # 从视频里选一块当白板内容
+```
+
+完整流程（Ask-gate、标题定稿、白板判形态、关系图新造、证据选块、视觉抽检）见 [SKILL.md](SKILL.md)。
+
+## 目录
+
+| 路径 | 作用 |
+| --- | --- |
+| `SKILL.md` | 技能主说明：Ask-gate、流程、硬规则、换件指南 |
+| `layout.py` | 版式引擎：读 config 出三画幅 + 几何自检（标题按剩余空间收缩、白板钉底） |
+| `diagram.py` | 关系图绘制（funnel / split） |
+| `brand-logos/` | 品牌 Logo（迁移自 oil-cover，商标归各自公司） |
+| `styles/<包>/` | 风格包：三画幅背景、人像、字体、`style.json` 主题色 |
+| `styles/<包>/scenes/<场景>/` | 每片一景的背景（三画幅） |
+| `icons/` | 工具图标（透明 PNG） |
+| `references/` | 白板形态、证据白板、提示词骨架（抽帧/背景/配图）、品牌资产、背景场景 prompt、十类场景参考图、新形状设计方法 |
+| `tools/` | 脚本模式（`script_mode.py`）、启动体检、config 体检、标题候选、Logo 匹配、证据抽帧选块、白板几何体检、风格板、多风格预览、风格包与场景构建 |
+
+## 硬规则（引擎内置）
+
+- 标题左上两行，占画宽 86–90%；标题高度按剩余空间收缩，短标题也不把白板挤出画布
+- 白板钉在底部，宽 80–88%，右缘留 ≥15%；证据块高度按画面比例自适应（34%–46% 画高）
+- 人像画高 37.5%，右下，只压白板右端、不越画布
+- 白板分隔线只画到文字尾部；图标贴内容块尾部、垂直居中
+- 层序：白板 → 人像 → 标题
+
+## 与 oil-cover 的关系
+
+版式引擎、风格包、人像合成是本项目自己的；`brand-logos/` 的图标资产与「抽帧预筛 + 多模态选块」的思路迁移自
+[oil-cover](https://github.com/oil-oil/oil-cover)（MIT）。两套 skill 的产物哲学相反：oil-cover 让模型一次性生成整图，
+jacob-cover 用代码拼版、只把 AI 用在背景/人像/选块上——标题和文字永远逐字可控。
+
+## 许可
+
+- 代码：MIT（见 [LICENSE](LICENSE)）
+- 字体：霞鹜文楷 LXGW WenKai，SIL Open Font License 1.1（见 [LICENSES/LXGW-Wenkai-OFL.txt](LICENSES/LXGW-Wenkai-OFL.txt)）
+- 图标与商标归属见 [NOTICE](NOTICE)；`brand-logos/` 的商标不在 MIT 范围内
+- 风格包的 prompt 只描述画风，不含任何电影画面素材

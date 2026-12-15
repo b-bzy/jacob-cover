@@ -1,0 +1,43 @@
+{
+  "name": "宫崎骏 · 水彩田园",
+  "positioning": "手绘水彩赛璐璐；暖斜阳、大片天空、草坡与团树，温柔但不廉价",
+  "best_for": [
+    "成长",
+    "生活流",
+    "情绪",
+    "温和的方法论"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "Studio Ghibli hand-painted watercolor cel-painted anime background, Hayao Miyazaki pastoral scenery",
+    "light_color": "warm late-afternoon sun from the left, soft haze; sky #BFD8E8 fading to cream #F5E7C8 at horizon, meadow #CDD9A8, tree #9FB07A, shadow #8FA57C",
+    "material": "visible watercolor wash texture and paper grain, thin warm ink linework, low contrast, no hard black outlines",
+    "composition": "upper two thirds open sky and cumulus clouds with the LEFT HALF kept clean for a two-line black title; lower third a rolling sunlit meadow with a far town skyline; a cluster of round leafy trees on the RIGHT edge as the figure's standing ground; one horizontal layer only at the bottom",
+    "negatives": "no people, no characters, no text, no watermark, no buildings blocking the left, no dark mass behind the title zone, no oversaturated sky"
+  },
+  "portrait": {
+    "method": "原照片图生图转赛璐璐动画角色 + rembg 抠像",
+    "keep": "黑框眼镜 / 比耶手势 / 浅蓝牛仔外套 / 黑肩带",
+    "prompt": "Turn this photo into a Studio Ghibli style cel-shaded anime portrait, upper body, same person: short black hair, thin black-framed glasses, light-blue denim shirt with brush-stroked fabric shading, dark canvas strap across the chest, right hand making a peace sign, warm side light, gentle smile, thin ink linework; plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "veil": {
+      "color": "#FDF9F0",
+      "alpha": 158,
+      "steps": 60,
+      "outer": [
+        -0.34,
+        -0.28,
+        0.78,
+        0.98
+      ],
+      "inner": [
+        0.32,
+        0.26,
+        0.48,
+        0.5
+      ],
+      "blur": 0.05
+    }
+  }
+}

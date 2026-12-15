@@ -1,0 +1,22 @@
+# 本地配置与运行状态（含个人路径，不入库）
+config.json
+state.json
+tools/_compare-config.json
+guard_notes.json
+
+# 产物
+正式封面_*.png
+03_封面文件/
+封面/
+*.frames/
+*.oil-cover/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+
+# 脚本模式运行目录
+state/
