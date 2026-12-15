@@ -4,13 +4,15 @@
 流程（与 oil-cover 的选帧逻辑同源，只把"整屏证据"换成"一块内容板块"）：
   1. 本地预筛：ffmpeg 降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取每桶最清晰的一帧
   2. 多模态选块：DeepSeek flash 看候选帧，选出「最能证明主题的一块」，给出裁切框
-  3. 裁块落盘：按白板比例裁成 evidence_<aspect>.png，写 board_evidence.json
+  3. 裁块落盘：evidence_raw_<aspect>.png（原样裁块）
+  4. U1 重绘（默认开）：SenseNova U1-Pro 把裁块重绘成干净的"内容卡"（保留真实文字、
+     去掉浏览器栏/网址/价格/人像/字幕），写 evidence_<aspect>.png；--no-rebuild 可关
 
 用法：
   python3 tools/board_evidence.py --video <视频> --aspect 4x3
   python3 tools/board_evidence.py --video <视频> --aspect 3x4 --frame-count 6 --header "实测 · 三栏"
 """
-import argparse, json, os, shutil, subprocess, sys
+import argparse, base64, io, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -103,6 +105,68 @@ def center_crop(img, ratio):
 PROMPT_FRAMEWORK = True  # 提示词改由 tools/prompt_framework.py 生成
 
 
+def _data_uri(path: Path) -> str:
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    # 长边不超过 1280，控制请求体
+    im.thumbnail((1280, 1280), Image.LANCZOS)
+    # 短边至少 320：过小的裁块会被接口 400 拒绝
+    if min(im.size) < 320:
+        k = 320 / min(im.size)
+        im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+    buf = io.BytesIO(); im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def rebuild_board(raw_crop: Path, aspect: str, header: str, out: Path, model: str) -> bool:
+    """U1 把裁块重绘成干净的内容卡。失败返回 False（保留原始裁块）。"""
+    key = sn_api.api_key()
+    if not key:
+        print("[warn] 缺 SENSITIME_API_KEY，跳过 U1 重绘，用原始裁块", file=sys.stderr)
+        return False
+    try:
+        sn_api.ensure_image_model(model)
+    except Exception as e:
+        print(f"[warn] {e}", file=sys.stderr)
+        return False
+    prompt = prompt_framework.evidence_rebuild_prompt(aspect, header)
+    size = prompt_framework.BOARD_SIZES[aspect]
+    payload = {"model": model, "prompt": prompt, "size": size,
+               "images": [{"image_url": _data_uri(raw_crop)}]}
+    req = urllib.request.Request(
+        "https://token.sensetime.com/api/v1/images/edits",
+        data=json.dumps(payload).encode(),
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    t0 = time.time()
+    last_err = None
+    d = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                d = json.loads(r.read().decode())
+            break
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="ignore")[:300]
+            last_err = f"HTTP {e.code}: {body}"
+            print(f"  [warn] U1 重绘失败（第 {attempt+1}/3 次）{last_err}", file=sys.stderr)
+            time.sleep(5)
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+            print(f"  [warn] U1 重绘失败（第 {attempt+1}/3 次）{last_err}", file=sys.stderr)
+            time.sleep(5)
+    if d is None:
+        print(f"[warn] U1 重绘最终失败：{last_err}", file=sys.stderr)
+        return False
+    url = d["data"][0]["url"]
+    raw = urllib.request.urlopen(url, timeout=180).read()
+    from PIL import Image
+    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    im.save(out)
+    print(f"  U1 重绘 {aspect}: {im.size}（{time.time()-t0:.0f}s）-> {out}")
+    return True
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", type=Path, required=True)
@@ -115,6 +179,9 @@ def main():
     ap.add_argument("--no-model", action="store_true", help="只做本地预筛，不调多模态")
     ap.add_argument("--frame", type=int, default=0, help="手动指定候选帧序号（1 起），跳过模型")
     ap.add_argument("--box", default="", help='手动裁框 "x,y,w,h"（归一化 0-1），跳过模型')
+    ap.add_argument("--rebuild", action=argparse.BooleanOptionalAction, default=True,
+                    help="用 U1-Pro 把裁块重绘成干净内容卡（默认开；--no-rebuild 用原始裁块）")
+    ap.add_argument("--rebuild-model", default=sn_api.IMAGE_MODEL)
     a = ap.parse_args()
 
     if not a.video.exists():
@@ -177,13 +244,21 @@ def main():
         x, y, cw, ch = crop
         box = (int(x * w), int(y * h), int((x + cw) * w), int((y + ch) * h))
         block = im.crop(box)
-        evidence = out / f"evidence_{a.aspect}.png"
-        block.save(evidence)
+        raw_evidence = out / f"evidence_raw_{a.aspect}.png"
+        block.save(raw_evidence)
+        evidence = raw_evidence
+        rebuilt = False
+        if a.rebuild:
+            rebuilt = rebuild_board(raw_evidence, a.aspect, header, out / f"evidence_{a.aspect}.png", a.rebuild_model)
+            if rebuilt:
+                evidence = out / f"evidence_{a.aspect}.png"
 
     meta = {"video": str(a.video), "aspect": a.aspect, "block_ratio": round(block.width / block.height, 3),
             "model": None if a.no_model else a.model, "frame": Path(chosen).stem,
             "crop": dict(zip(("x", "y", "w", "h"), crop)), "header": header,
-            "reason": reason, "evidence": str(evidence)}
+            "reason": reason, "evidence": str(evidence),
+            "raw_evidence": str(raw_evidence), "rebuilt": bool(rebuilt),
+            "rebuild_model": a.rebuild_model if rebuilt else None}
     (out / "board_evidence.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     snippet = {"board": {"type": "evidence", "image": str(evidence), "header": header or "要点 · 一张图"}}

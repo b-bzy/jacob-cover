@@ -11,7 +11,7 @@
 一条视频 → 三张封面，骨架固定、内容换件：
 
 - **标题**：代理先出 3 个 A/B 候选，作者定稿后锁定原文；只断行不改写
-- **白板**：四种形态——`list` 清单 / `diagram` 关系图（漏斗、分叉…）/ `evidence` 证据块（从视频里选一块真实画面）/ `image` 截图
+- **白板**：`evidence` 抽帧证据卡（DeepSeek 多模态选最佳一块 → U1-Pro 重绘成内容卡）/ `diagram` 关系图（漏斗、分叉、天平、流水线回环…）/ `list` 清单 / `image` 截图
 - **品牌 Logo**：`brand-logos/` 28 个产品图标，命中主产品就画在标题上方（纯图标）
 - **工具图标**：贴白板内容块尾部，3D 挤出效果
 - **人像**：风格包内置 `portrait.png`，画高 37.5%，右下角
@@ -77,7 +77,7 @@ python3 layout.py config.json
 ```bash
 python3 tools/title_draft.py --text 01_稿件/口播稿.md          # 3 个 A/B 标题候选
 python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Logo 匹配
-python3 tools/board_evidence.py --video <视频> --aspect 4x3     # 从视频里选一块当白板内容
+# 证据白板：python3 tools/board_evidence.py --video <视频> --aspect 4x3
 ```
 
 完整流程（Ask-gate、标题定稿、白板判形态、关系图新造、证据选块、视觉抽检）见 [SKILL.md](SKILL.md)。

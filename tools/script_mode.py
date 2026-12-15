@@ -32,6 +32,17 @@ ICONS = SKILL / "icons"
 ASPECTS = ("4x3", "3x4", "16x9")
 
 
+def load_state():
+    try:
+        return json.loads((SKILL / "state.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+# 2026-12-16 作者要求：抽帧/证据白板重新启用（默认开；state.json 显式 false 才关闭）。
+EVIDENCE_ENABLED = bool(load_state().get("evidence_enabled", True))
+
+
 def read_transcript(path):
     """srt / ass / txt / md → 纯文本。"""
     import re
@@ -105,20 +116,36 @@ def build_messages(args, transcript, style, scenes, icons, has_video, frames=Non
     else:
         title_rule = ("标题未定稿：给 3 个候选，每个两行、每行 4–6 字。直白说清"
                       "「是什么+怎么样」或「干什么+什么结果」；禁悬念、反转短语、隐喻、悬空数字。")
-    system = f"""你是 jacob-cover 的内容导演。封面由代码拼装（白板 + 人像 + 两行标题 + 品牌锚点），
-背景是手绘风格；你只输出结构，不写画面描述。
-
-【判白板形态，先过三问】把这些项排成五行，观众会不会误以为它们平级？
+    if EVIDENCE_ENABLED:
+        board_rule = """【判白板形态，先过三问】把这些项排成五行，观众会不会误以为它们平级？
 - list：流程或并列项 → 恰好 5 行，每行 [序号, 2 字主词, ≤12 字副题]。
 - diagram：流向/分叉/收窄/占比 → 选形状：
    funnel  {{top:[2], bands:[3], leak:{{label,note}}, side:[{{label,note}},{{label,note}}], footer(≤14字)}}
    split   root, lanes:[{{label,note,end}},{{label,note,end}}], footer
    balance left:{{label,note}}, right:{{label,note}}, footer
+   loopline nodes:[≤6个2–4字标签], loop:{{from,to,label}}, footer(≤14字)
    节点 ≤6；靠"其他/等等"凑数、要文字解释才懂的，换形状或改 list。
 - evidence：内容是真实界面/作品/数据，要看到实物 → 不需要文字行，交给本地裁块工具。
 - image：作者已手动选好截图。
 优先用证据：只要视频里出现真实软件界面、作品画廊、数据面板或实操画面，就优先选 evidence，把白板中间从抽象文字换成真实画面；只有内容天然是并列/流程清单、且没有更有说服力的实物画面时才用 list。
-判不准就 list；主词必须真的 2 个字。
+判不准就 list；主词必须真的 2 个字。"""
+    else:
+        board_rule = """【判白板形态，先过三问】把这些项排成五行，观众会不会误以为它们平级？
+- 抽帧/证据白板（evidence）已禁用：不要选 evidence，也不要要求抽帧、裁图或证据块。
+- diagram（默认优先）：内容有流向/分叉/收窄/层级/占比/闭环/架构关系时，用关系图。
+   funnel  {{top:[2], bands:[3], leak:{{label,note}}, side:[{{label,note}},{{label,note}}], footer(≤14字)}}
+   split   root, lanes:[{{label,note,end}},{{label,note,end}}], footer
+   balance left:{{label,note}}, right:{{label,note}}, footer
+   loopline nodes:[≤6个2–4字标签], loop:{{from,to,label}}, footer(≤14字)   # 串行主线 + 回环，适合架构/验收闭环
+   节点 ≤6；靠"其他/等等"凑数、要文字解释才懂的，换形状。
+- list（仅当内容天然是并列/清单）：恰好 5 行，每行 [序号, 2 字主词, ≤12 字副题]。
+- image：作者已手动选好截图。
+默认用 diagram 关系图；只有内容真是并列/流程清单才用 list，不要默认并列式；主词必须真的 2 个字。"""
+
+    system = f"""你是 jacob-cover 的内容导演。封面由代码拼装（白板 + 人像 + 两行标题 + 品牌锚点），
+背景是手绘风格；你只输出结构，不写画面描述。
+
+{board_rule}
 
 【风格与场景】固定风格 "{style}"（{doc.get('name','')}）。场景只能从这里选：
 {', '.join(f"{s['id']}({s['name']}/{s['mood']})" for s in scenes)}。
@@ -138,13 +165,13 @@ def build_messages(args, transcript, style, scenes, icons, has_video, frames=Non
     user = f"""视频：{'有' if has_video else '无'}
 主题补充：{args.topic or '无'}{forced}
 文稿：
-{transcript[:12000] or '（无文稿；信息不足时 board.type=evidence/image）'}
+{transcript[:12000] or '（无文稿；信息不足时 board.type=list）'}
 
 返回 JSON：
 {{
   "title": {{"lines": ["第一行","第二行"], "candidates": [["a1","a2"],["b1","b2"],["c1","c2"]], "subtitle": ""}},
-  "board": {{"type": "list|diagram|evidence|image", "header": "", "rows": [["01","主词","副题"],…5],
-             "shape": "funnel|split|balance", "content": {{}}, "reason": ""}},
+  "board": {{"type": "list|diagram|image", "header": "", "rows": [["01","主词","副题"],…5],
+             "shape": "funnel|split|balance|loopline", "content": {{}}, "reason": ""}},
   "scene": "场景id",
   "icons": ["文件名.png"],
   "one_liner": "一句话观点（不上封面）",
@@ -156,8 +183,7 @@ def build_messages(args, transcript, style, scenes, icons, has_video, frames=Non
 
 候选帧已附（按时间顺序）：{frame_list}
 先看帧再判形态：如果候选帧里有真实软件界面、结果面板、作品画廊或数据面板，
-优先 board.type=evidence（白板中间直接放这块真实画面），并在 notes 里写明哪一帧有哪一块完整证据；
-只有确实没有可用的实物画面时才用 list / diagram。"""
+优先 board.type=diagram（关系图）；若内容纯粹是并列清单再用 list。"""
     if frames:
         content = [{"type": "text", "text": user}]
         for f in frames:
@@ -330,7 +356,7 @@ def main():
     ap.add_argument("--style", default="ghibli")
     ap.add_argument("--board-image", default=None)
     ap.add_argument("--board-type", default=None, choices=["list", "diagram", "evidence", "image"],
-                    help="强制白板形态；默认由分析模型决定（有真实界面时优先 evidence）")
+                    help="强制白板形态（evidence 需要 state.json 未禁用）")
     ap.add_argument("--evidence-frame", type=int, default=0, help="证据白板：手动指定候选帧序号（1 起）")
     ap.add_argument("--evidence-box", default="", help='证据白板：手动裁框 "x,y,w,h"（归一化）')
     ap.add_argument("--aspects", default="4x3,3x4,16x9")
@@ -353,6 +379,8 @@ def main():
     sn_api.ensure_image_model(sn_api.IMAGE_MODEL)
     if not a.video and not a.subtitle and not a.board_image:
         raise SystemExit("至少给 --video / --subtitle / --board-image 之一")
+    if a.board_type == "evidence" and not EVIDENCE_ENABLED:
+        raise SystemExit("抽帧/证据白板已关闭（state.json evidence_enabled=false）；改回 true 或改用 --board-type diagram / list。")
 
     stem = (Path(a.video).stem if a.video else
             Path(a.board_image).stem if a.board_image else
@@ -370,7 +398,7 @@ def main():
                                             encoding="utf-8")
         print(f"  离线分析：{a.analysis_json}")
     else:
-        frames = sample_frames(a.video, work) if a.video else []
+        frames = sample_frames(a.video, work) if (a.video and EVIDENCE_ENABLED) else []
         if frames:
             print(f"  分析附带 {len(frames)} 张候选帧")
         msgs = build_messages(a, transcript, a.style, scene_list(a.style),
@@ -383,6 +411,8 @@ def main():
         analysis.setdefault("board", {})["type"] = a.board_type
         if a.board_type == "evidence" and not (analysis.get("board") or {}).get("header"):
             analysis["board"]["header"] = ""
+    if (analysis.get("board") or {}).get("type") == "evidence" and not EVIDENCE_ENABLED:
+        raise SystemExit("分析返回了 evidence，但 state.json evidence_enabled=false；改回 true 或改用 diagram / list。")
 
     if not a.title_lines:
         print("标题未定稿，候选：")
@@ -411,7 +441,7 @@ def main():
         return 3
 
     evidence_board = None
-    if (analysis.get("board") or {}).get("type") == "evidence":
+    if (analysis.get("board") or {}).get("type") == "evidence" and EVIDENCE_ENABLED:
         evidence_board = evidence_config(a, analysis, work)
 
     cfg = build_config(a, analysis, evidence_board)

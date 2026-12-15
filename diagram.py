@@ -14,6 +14,7 @@
     split   分叉：一个源头 → 两条流向
     balance 天平：两头分量不对等
     arrows3 三支不等粗：线宽即占比
+    loopline 串行流水线 + 验收回环（架构/闭环）
     custom  不自画，加载 content["image"] 并缩放到白板尺寸
 其余形态（arrows3/metro/balance/steps）见 references/白板形态.md 画法。
 """
@@ -226,7 +227,53 @@ def _arrows3(p, W, H, c):
         p.d.text((0.955 * W, 0.930 * H), c["footer"], font=p.f(FS["footer"]), fill=pal["ink"], anchor="ra")
 
 
-SHAPES = {"funnel": _funnel, "split": _split, "balance": _balance, "arrows3": _arrows3}
+
+def _loopline(p, W, H, c):
+    """串行流水线 + 回环：主线 6 个节点顺序推进，验收不达标回到生图节点重试。"""
+    pal = p.p
+    nodes = [str(x) for x in (c.get("nodes") or []) if str(x).strip()][:6]
+    n = len(nodes)
+    if n == 0:
+        return
+    margin = 0.025 * W
+    gap = 0.045 * W if n >= 5 else 0.060 * W
+    cw = (W - 2 * margin - gap * (n - 1)) / n
+    ch = 0.27 * H
+    y = 0.14 * H
+    cy = y + ch / 2
+    xs = [margin + i * (cw + gap) for i in range(n)]
+    w_ar = max(2, int(0.007 * H))
+    for i, (x, label) in enumerate(zip(xs, nodes)):
+        p.chip(x, y, cw, ch, label, 0.052)
+        p.text((x + cw / 2, y - 0.040 * H), str(i + 1), 0.042, anchor="mm", color=pal["num"])
+        if i:
+            p.arrow(xs[i - 1] + cw, cy, x - 0.002 * W, cy, w_ar)
+    loop = c.get("loop") or {}
+    try:
+        fi = int(loop.get("from", n - 2))
+        ti = int(loop.get("to", 2))
+    except Exception:
+        fi, ti = n - 2, 2
+    if n >= 5 and 0 <= ti < fi < n:
+        x1 = xs[fi] + cw / 2
+        x2 = xs[ti] + cw / 2
+        y0 = y + ch
+        yl = y0 + 0.145 * H
+        wid = max(2, int(0.006 * H))
+        p.d.line([(x1, y0), (x1, yl), (x2, yl)], fill=pal["ink2"], width=wid)
+        L = max(8, int(0.032 * H))
+        p.d.polygon([(x2, y0), (x2 - L * 0.55, y0 + L * 0.9), (x2 + L * 0.55, y0 + L * 0.9)],
+                    fill=pal["ink2"])
+        lab = loop.get("label", "不达标 · 反馈重试")
+        if lab:
+            p.text((0.5 * (x1 + x2), yl - 0.058 * H), str(lab), 0.042, anchor="mm", color=pal["ink2"])
+    footer = c.get("footer")
+    if footer:
+        # 左下结论：避开右下人像，3:4 也不被压住
+        p.text((0.045 * W, 0.955 * H), footer, FS["footer"], anchor="la", color=pal["ink"])
+
+
+SHAPES = {"funnel": _funnel, "split": _split, "balance": _balance, "arrows3": _arrows3, "loopline": _loopline}
 
 
 

@@ -87,6 +87,12 @@ def apply(cfg, *, style_root=None, check=False):
         cfg["board"] = board
         _note(notes, "board", "default", "没有 board 段，补 list 骨架")
     btype = board.get("type", "list")
+    try:
+        evidence_enabled = bool(json.loads((SKILL / "state.json").read_text(encoding="utf-8")).get("evidence_enabled", True))
+    except Exception:
+        evidence_enabled = True
+    if btype == "evidence" and not evidence_enabled:
+        raise SystemExit("抽帧/证据白板已禁用（state.json evidence_enabled=false）；请改用 diagram/list 矢量图。")
     if btype not in ("list", "diagram", "image", "evidence"):
         board["type"] = "list"
         _note(notes, "board.type", "fallback", f"未知形态 {btype}，回退 list")

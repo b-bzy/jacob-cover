@@ -1,6 +1,6 @@
 ---
 name: jacob-cover
-description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书 / 16:9）。两个内置风格：宫崎骏·水彩田园（默认）、国风水墨淡彩；白板支持清单 / 关系图 / 证据块 / 截图。触发词：做封面、jacob-cover、出封面。开头必跑 Ask-gate（每次问视频，首次问 IP 人像与生图后端）；标题由代理草拟 3 个 A/B 候选、作者定稿后锁定原文，只断行不改写。
+description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书 / 16:9）。两个内置风格：宫崎骏·水彩田园（默认）、国风水墨淡彩；白板支持抽帧证据卡（evidence，DeepSeek 多模态选块 + U1-Pro 重绘内容卡）、矢量关系图（funnel/split/balance/loopline/新造）、清单 / 截图。触发词：做封面、jacob-cover、出封面。开头必跑 Ask-gate；标题作者定稿后锁定原文，只断行不改写。
 ---
 
 # jacob-cover
@@ -60,7 +60,7 @@ python3 tools/script_mode.py --video "…/02_视频文件/x.mp4" \
 ```
 
 - **不给 `--title`**：只打印 3 个候选并退出码 3，等作者定稿；不落 config。
-- 白板形态自动：`list` / `diagram` / `evidence`。**分析阶段会先抽 6 张候选帧一起喂给多模态模型**（`deepseek-v4.1-flash`）：视频里出现真实界面/作品/数据面板时优先判 `evidence`，再自动跑 `tools/board_evidence.py` 出三画幅裁块。可用 `--board-type evidence` 强制，`--evidence-frame N --evidence-box "x,y,w,h"` 手动指定。
+- **白板形态：视频里有真实界面/作品/数据面板 → 优先 `evidence`（抽帧选块 + U1 重绘内容卡）；有架构/关系 → `diagram`（`loopline` 主线+验收回环）；天然并列/流程 → `list`；已选截图 → `image`。**
 - 场景缺背景自动用 SenseNova 补；没 key 回退风格包背景并提示。
 - 写完 config 依次跑 `layout.py`（内含 guard）→ `board_check.py`；退出码 `0`=三画幅全 PASS / `3`=有 FAIL。
 - 离线自测：`--analysis-json fake.json --no-render`（不调模型）。
@@ -152,30 +152,32 @@ python3 tools/preflight.py record --style ink \
 2. **标题：代理跑 `tools/title_draft.py` 出 3 个 A/B 候选 → 作者定稿 → 锁原文**；只做两行断行，不改写、不加标点
 3. 选白板形态（先读 `references/白板形态.md`）：
    **判形态只问一句：把这几项排成五行，观众会不会误以为它们平级？**
-   - `list`：内容本身就是流程或并列项 → 五行（序号、主词、副题）。主词只能 2 字，副题 ≤ 12 字
-   - `diagram`：内容是流向/分叉/收窄/层级/占比 → 走「关系抽取四步」：抽实体 → 抽关系（串/分/收/比）→ 选形状 → 填 2–4 字标签
-     - `funnel`（收窄+漏出）、`split`（分叉）已实现，配 `board.content` 即可
-     - `arrows3` / `metro` / `balance` / `steps` 按配方手绘，先用 `custom` 传图
-   - `evidence`：内容是真实界面/作品/数据，观众要看到「实物」而不是抽象概括 → 跑证据白板（见下）
+   - `diagram`（默认优先）：内容是流向/分叉/收窄/层级/占比/架构闭环 → 走「关系抽取四步」：抽实体 → 抽关系（串/分/收/比/闭环）→ 选形状 → 填 2–4 字标签
+     - 已实现：`funnel`（收窄+漏出）、`split`（分叉）、`balance`（天平）、`loopline`（串行主线+验收回环，适合架构拆解/质量闭环）；配 `board.content` 即可
+     - `arrows3` / `metro` / `steps` 按配方手绘，先用 `custom` 传图；不合用时按 `references/新形状设计.md` 新造并登记
+   - `list`（仅当内容天然是并列/清单）：五行（序号、主词、副题）。主词只能 2 字，副题 ≤ 12 字；**不要默认并列式**
+   - `evidence`：内容是真实界面/作品/数据，观众要看到「实物」而不是抽象概括 → 抽帧选块，再用 U1-Pro 重绘成干净内容卡（见下）
    - `image`：已经手动选好一帧，直接传 `board.image` / `board.images`
    四种形态的窗口栏（三个圆点 + 横条标题）**一律由引擎叠加**，图里不画；换画幅时引擎各画一张
 
-   **证据白板（把"白板中间那块"从抽象换成真实画面）**
+   **证据白板（抽帧选块 + U1 重绘内容卡）**
 
    ```bash
    python3 tools/board_evidence.py --video <视频> --aspect 4x3 --header "<可选眉标>"
    ```
 
-   它做三步：本地预筛（降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取最清晰帧）→ DeepSeek flash 按 `references/提示词骨架.md`（A 段）看候选帧，
-   选「最能证明主题的一块」并给归一化裁切框 → 按白板比例裁成 `evidence_4x3.png`，写 `board_evidence.json`。
+   它做四步：本地预筛（降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取最清晰帧）→
+   **DeepSeek flash（`deepseek-v4.1-flash`，多模态）** 按 `references/提示词骨架.md`（A 段）看候选帧，
+   选「最能证明主题的一块」并给归一化裁切框 → 裁出 `evidence_raw_<aspect>.png` →
+   **SenseNova `sensenova-u1-pro` 图生图**把裁块重绘成干净的「内容卡」`evidence_<aspect>.png`（保留真实文字、去掉浏览器栏/网址/价格/人像/字幕，不带外框和窗口栏）。
    - 选块标准：有完整边框/背景的一块界面或卡片（结果面板 / 对比视图 / 作品卡 / 高完成度展示）；避开纯标题页、空白加载、密麻小正文墙、散落装饰大字
-   - 裁切：最短边 ≥ 画面 40%，四周留 6%，必须完整包住这块、不切半截字
-   - **不因画面里有网址或价格就换帧**（裁块时把它们让出去），也别把整屏塞进白板——只要那一块
-   - 三个画幅各跑一次，或用同一张裁块（`board.images` 映射到同一文件）
-   - 拿到的 config 片段直接并进 `config.json`：`{"board":{"type":"evidence","image":"…","header":"…"}}`
+   - 裁切：最短边 ≥ 画面 40%，四周留 6%，必须完整包住这块、不切半截字；**不因网址/价格换帧**（清洗交给 U1 重绘）
+   - `--no-rebuild` 直接用原始裁块（文字绝对准确时用）；`--frame N --box "x,y,w,h"` 手动指定帧与裁框
+   - 三个画幅各跑一次；`board.images` 映射到各自文件：`{"board":{"type":"evidence","images":{"4x3":"…","3x4":"…","16x9":"…"},"header":"…"}}`
+   - `state.json` 的 `evidence_enabled` 默认 true；设为 false 才关闭（脚本模式会拒绝 `--board-type evidence`）
 3.5. **复用还是新造（必跑，不许跳）**
 
-   形状库里已经有 `list` / `funnel` / `split`，但**先证明这次能用它**，再决定画什么：
+   形状库里已经有 `list` / `funnel` / `split` / `balance` / `loopline`，但**先证明这次能用它**，再决定画什么：
 
    | 问 | 答不上来的后果 |
    | --- | --- |

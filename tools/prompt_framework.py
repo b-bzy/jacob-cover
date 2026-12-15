@@ -123,3 +123,39 @@ def content_prompt(subject: str, aspect: str, style_doc: dict | None = None) -> 
         f"FORBIDDEN: {CONTENT_FORBIDDEN}.",
         "Avoid: text of any kind, UI chrome, fake data charts, human figures, borders, stock-photo look.",
     ])
+
+# 白板内容卡比例（与 layout 的 board 尺寸一致）
+BOARD_SIZES = {"4x3": "1728x640", "3x4": "1280x640", "16x9": "2048x640"}
+
+
+def evidence_rebuild_prompt(aspect: str, header: str = "") -> str:
+    """把选中的真实内容块重绘成一张干净的"内容卡"（白板里那块），由 U1 生图。
+
+    保留真实内容（中文文字、层级、数据），去掉浏览器栏/网址/价格/人像/字幕/水印；
+    图里不带外框和窗口栏（窗口栏由 layout.py 叠加）。"""
+    sizes = {"4x3": "2.7:1 wide", "3x4": "2:1 wide", "16x9": "3.2:1 wide"}[aspect]
+    head = f' Optional small section label "{header}" (only if it is readable in Image 1).' if header else ""
+    return "\n".join([
+        "Use case: rebuild one real reference frame into a clean content card for a video-cover whiteboard.",
+        "Input: Image 1 is a real screen crop selected from a video. Treat it as the source of truth for content.",
+        "Task: redraw ONLY the meaningful content of Image 1 as a clean, modern, readable content card — "
+        "the same information, larger and clearer. Do not add new facts, numbers, labels, or sections.",
+        f"Canvas: exact {sizes} horizontal card (no margins, no outer border, no device frame, no background scene; "
+        "the card fills the entire canvas edge to edge). The window bar and rounded frame are added later by code.",
+        "Layout: keep the source's structure and reading order (rows, columns, numbered steps, labels) but simplify to "
+        "2-5 large rows/blocks; every line of text must be fully visible and not cut; align on a clear grid. "
+        "Keep EVERY numbered item from the source (e.g. points 1-5); never drop, merge or renumber items. "
+        "Keep the original wording verbatim — do not correct, translate or paraphrase.",
+        "Typography: crisp modern Chinese sans-serif (like PingFang SC / Source Han Sans), dark charcoal (#111827) "
+        "text on a warm off-white (#FFFCF6) card, clear hierarchy (section labels bold, body regular), generous line "
+        "spacing, no text smaller than 4% of the card height.",
+        "Colour: refined editorial palette — warm off-white base, charcoal text, at most one muted accent colour "
+        "(soft celadon / warm sand); thin light dividers; flat, no gradients.",
+        "Cleanup: remove browser bars, tabs, URLs, domain text, price tags, currency figures, avatars, webcam bubbles, "
+        "subtitles, watermarks, sidebars, toolbars, timestamps, and all tiny unreadable noise." + head,
+        "FORBIDDEN: ZERO people, faces, avatars, webcam; ZERO URLs or domain text; ZERO prices or currency; "
+        "ZERO watermark/logo; ZERO photo realism, 3D, neon or plastic gradients; ZERO garbled or half-cut Chinese "
+        "characters; ZERO fake checklists, emoji, or invented icons; ZERO outer border/frame/browser chrome.",
+        "Avoid: dark background, tilted cards, drop shadows, extra panels, decorative blobs, dense tiny text walls.",
+        "Return exactly one flat content-card image.",
+    ])

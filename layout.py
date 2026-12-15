@@ -350,7 +350,14 @@ def build(cfg, aspect):
                     diagram.generate(board.get("shape", "funnel"), board.get("content", {}),
                                      bw, bh, board_font, THEME), bw, bh, fit=board_fit)
         else:
-            face = board_image_face(src, bw, bh, fit=board_fit)
+            if btype == "evidence" and board.get("chrome", True):
+                # 证据卡自带内容，窗口栏不能压住它：先留出 bar 的高度，再把卡放进去
+                bar = int(bh * 0.135)
+                content = board_image_face(src, bw, bh - bar, fit=board_fit)
+                face = Image.new("RGBA", (bw, bh), hex_rgba(THEME["board_fill"])[:3] + (255,))
+                face.alpha_composite(content, (0, bar))
+            else:
+                face = board_image_face(src, bw, bh, fit=board_fit)
         if board.get("chrome", True):
             face = board_chrome(face, board.get("header", ""), board_font)
     else:
