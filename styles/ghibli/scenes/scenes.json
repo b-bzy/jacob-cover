@@ -102,6 +102,16 @@
         "16x9"
       ],
       "last_used": null
+    },
+    "sea-island-v2": {
+      "name": "海岛 · 海平线（新版）",
+      "mood": "远方/出海/分配",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
     }
   },
   "rule": "一条视频一场景，看气质；不与上一条重复；用后记 last_used",

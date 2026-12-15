@@ -277,6 +277,9 @@ def main():
     if not a.aspects:
         raise SystemExit(f"--aspects 只能是 {ASPECTS} 的组合")
     a.title_lines = [x.strip() for x in a.title.split("|") if x.strip()] if a.title else []
+    # 模型分工守卫：分析/多模态必须是对模型，生图必须是图像模型；选错立刻报错。
+    sn_api.ensure_chat_model(a.analysis_model)
+    sn_api.ensure_image_model(sn_api.IMAGE_MODEL)
     if not a.video and not a.subtitle and not a.board_image:
         raise SystemExit("至少给 --video / --subtitle / --board-image 之一")
 

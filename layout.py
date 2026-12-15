@@ -130,12 +130,20 @@ def board_face(w, h, header, rows, font_path):
                    fill=hex_rgba(THEME["board_rowline"], 130), width=1)
     return im
 
-def board_image_face(src, w, h):
+def board_image_face(src, w, h, fit=None):
     im = (src.convert("RGBA") if isinstance(src, Image.Image) else Image.open(src).convert("RGBA"))
-    k = max(w / im.width, h / im.height)
-    im = im.resize((int(im.width * k) + 1, int(im.height * k) + 1), Image.LANCZOS)
-    x = (im.width - w) // 2; y = (im.height - h) // 2
-    im = im.crop((x, y, x + w, y + h))
+    if fit == "contain":
+        # 完整显示：整图缩放进白板，空余补透明（窗口栏底色透出），绝不裁内容
+        k = min(w / im.width, h / im.height)
+        small = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+        canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
+        im = canvas
+    else:
+        k = max(w / im.width, h / im.height)
+        im = im.resize((int(im.width * k) + 1, int(im.height * k) + 1), Image.LANCZOS)
+        x = (im.width - w) // 2; y = (im.height - h) // 2
+        im = im.crop((x, y, x + w, y + h))
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=int(w * 0.022), fill=255)
     im.putalpha(mask)
@@ -322,6 +330,7 @@ def build(cfg, aspect):
     max_h = board_y - gap - top - 30
     ty = title_block(c, m, top, colw, cfg["title"], font_path, max_h=max_h)
 
+    board_fit = "contain" if (btype == "evidence" or board.get("fit") == "contain") else None
     if btype in ("image", "diagram", "evidence"):
         src = (board.get("images") or {}).get(aspect) or board.get("image")
         if btype == "diagram" and not src:
@@ -331,15 +340,15 @@ def build(cfg, aspect):
                     board.get("shape", "funnel"), board.get("content", {}),
                     bw, bh, board_font, THEME, return_meta=True,
                     fs_boost=(2048 / 1280 if aspect == "16x9" else 1.0))
-                face = board_image_face(_img, bw, bh)
+                face = board_image_face(_img, bw, bh, fit=board_fit)
                 if _meta and _meta.get("nodes", 0) > 7:
                     print(f"  [{aspect}] warn: 白板节点 {_meta['nodes']} > 7")
             except TypeError:
                 face = board_image_face(
                     diagram.generate(board.get("shape", "funnel"), board.get("content", {}),
-                                     bw, bh, board_font, THEME), bw, bh)
+                                     bw, bh, board_font, THEME), bw, bh, fit=board_fit)
         else:
-            face = board_image_face(src, bw, bh)
+            face = board_image_face(src, bw, bh, fit=board_fit)
         if board.get("chrome", True):
             face = board_chrome(face, board.get("header", ""), board_font)
     else:

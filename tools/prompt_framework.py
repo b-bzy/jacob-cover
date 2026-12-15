@@ -80,10 +80,12 @@ Pick:
 - a block with its own complete border/background: one panel, one result card, a 2-3 card gallery, a
   comparison view, or one large chart with a readable headline.
 - prefer the frame where the block is LARGEST and sharpest; ties go to the more on-topic one.
+- the block must already be FULLY inside the frame with visible margins on all four sides; never pick a block whose glyphs run to the frame edge (they are cut off in the source).
 
 Reject:
 - multi-column small-text tables, whole multi-pane workspaces, toolbars, timelines, sidebars;
 - people / webcam bubbles / subtitles / watermarks / loading or blank pages;
+- blocks cropped at the source frame's own edges (left/right/top/bottom) — glyphs touching the frame border are already cut;
 - decorative large type scattered on a canvas, lyric-style text (it is not "a block").
 
 Crop:

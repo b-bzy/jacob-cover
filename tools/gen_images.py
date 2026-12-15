@@ -17,6 +17,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 STYLES = SKILL / "styles"
+sys.path.insert(0, str(HERE))
+import sn_api  # noqa: E402
 API = "https://token.sensetime.com/api/v1"
 MODEL = os.environ.get("SN_MODEL", "sensenova-u1-pro")
 SIZES = {"4x3": (1280, 960), "3x4": (960, 1280), "16x9": (2048, 1152)}
@@ -70,9 +72,18 @@ def portrait_prompt(style):
 
 
 def _post(path, payload, timeout=240):
+    sn_api.ensure_image_model(payload.get("model", MODEL))
     key = os.environ.get("SENSITIME_API_KEY")
     if not key:
-        raise SystemExit("缺 SENSITIME_API_KEY（export 之后再跑）")
+        import json
+        local = Path.home() / ".config" / "jacob-cover" / "keys.json"
+        if local.exists():
+            try:
+                key = (json.loads(local.read_text(encoding="utf-8")) or {}).get("SENSITIME_API_KEY")
+            except Exception:
+                key = None
+    if not key:
+        raise SystemExit("缺 SENSITIME_API_KEY（export 或写进 ~/.config/jacob-cover/keys.json）")
     req = urllib.request.Request(
         API + path, data=json.dumps(payload).encode(),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})

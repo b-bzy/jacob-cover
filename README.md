@@ -57,6 +57,8 @@ python3 tools/preflight.py record --mode agent-native
 - Key 走 `SENSITIME_API_KEY`（或 `~/.dsh/.credentials.yaml`）
 - 抠像走 `rembg`（可选，仅换人像时需要）
 
+> **别把生图模型当聊天模型用**：`sensenova-u1-pro` / `u1.5-lite` / `u1.6-lite` 是 `mode=image` 的图像模型，只能走 `/images/generations`、`/images/edits`；在模型选择器或 `--analysis-model` 里选它们，`chat/completions` 会直接 400「模型未找到」。对话/多模态用 `deepseek-v4.1-flash`（或 `sensenova-6.8-flash`）。`tools/sn_api.py` 已内置 `ensure_chat_model()` / `ensure_image_model()` 守卫，选错立即报错。
+
 **日常出封面不需要生图 API**——引擎只做本地拼装；只有新增风格包、换场景、换人像、跑证据白板时才调模型。
 
 ## 快速开始

@@ -318,6 +318,14 @@ def record(args):
         else:
             st["last_style"] = {"pack": args.style, "declared_at": now}
     if args.backend:
+        if args.model:
+            sys.path.insert(0, str(HERE))
+            import sn_api
+            mode = sn_api.model_mode(args.model)
+            if mode is not None and mode != "image":
+                raise SystemExit(
+                    f"{args.model} 是 {mode} 模型，不能记为生图后端；生图请用 "
+                    f"{sn_api.IMAGE_MODEL}（sensenova-u1-pro）。")
         st["image_backend"] = {"label": args.backend, "api_base": args.api_base,
                                "model": args.model, "key_env": args.key_env,
                                "declared_at": now}

@@ -148,7 +148,7 @@ def main():
         reason = "手动指定"
     elif not a.no_model:
         text = sn_api.chat_vision(prompt_framework.evidence_prompt("\n".join(labels)), paths,
-                                  model=a.model, temperature=0.2, max_tokens=8000,
+                                  model=a.model, temperature=0.2, max_tokens=16000,
                                   timeout=300, response_format={"type": "json_object"})
         try:
             data = sn_api.extract_json(text)
@@ -158,7 +158,12 @@ def main():
             crop = clamp_box(data.get("crop") or {})
             x, y, w, h = crop
             pad = 0.05
-            crop = (max(0.0, x - pad), max(0.0, y - pad), min(1.0 - max(0.0, x - pad), w + 2 * pad), min(1.0 - max(0.0, y - pad), h + 2 * pad))
+            # 外扩 5% 但必须裁回 [0,1]：右/下越界会被硬拉回，不再出画
+            x2 = max(0.0, x - pad)
+            y2 = max(0.0, y - pad)
+            w2 = min(1.0 - x2, w + 2 * pad)
+            h2 = min(1.0 - y2, h + 2 * pad)
+            crop = (x2, y2, w2, h2)
             header = a.header or str(data.get("header", "")).strip()[:14]
             reason = str(data.get("reason", ""))[:200]
         except Exception as e:

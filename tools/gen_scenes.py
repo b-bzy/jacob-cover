@@ -20,6 +20,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 STYLES = SKILL / "styles"
+sys.path.insert(0, str(HERE))
+import sn_api  # noqa: E402
 API = "https://token.sensetime.com/api/v1"
 MODEL = os.environ.get("SN_MODEL", "sensenova-u1-pro")
 SIZES = {"4x3": (1280, 960), "3x4": (960, 1280), "16x9": (2048, 1152)}
@@ -72,6 +74,16 @@ def api_key():
     k = os.environ.get("SENSITIME_API_KEY") or os.environ.get("SENSETIME_API_KEY")
     if k:
         return k.strip()
+    import json
+    local = Path.home() / ".config" / "jacob-cover" / "keys.json"
+    if local.exists():
+        try:
+            doc = json.loads(local.read_text(encoding="utf-8"))
+        except Exception:
+            doc = {}
+        for n in ("SENSITIME_API_KEY", "SENSETIME_API_KEY", "sensitime_api_key"):
+            if doc.get(n):
+                return str(doc[n]).strip()
     p = Path.home() / ".dsh/.credentials.yaml"
     if p.exists():
         for line in p.read_text().splitlines():
@@ -98,6 +110,7 @@ def HEAD_LAYOUT(aspect):
 
 
 def _post(path, payload, key, timeout=300):
+    sn_api.ensure_image_model(payload.get("model", MODEL))
     req = urllib.request.Request(
         API + path, data=json.dumps(payload).encode(),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})

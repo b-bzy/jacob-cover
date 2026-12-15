@@ -27,6 +27,8 @@ description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书
 - 钥匙只从环境变量 `SENSITIME_API_KEY` 或 `~/.dsh/.credentials.yaml` 读，**不写进 config、日志、prompt**。
 - 日常出封面不调生图；只有新增风格包、换场景、换人像、跑证据白板清洗时才花额度。
 - 两个模型都走同一把钥匙；没有钥匙时：多模态步骤会明确报错，不静默降级。
+- **模型分工是硬约束（不许混用）**：`sensenova-u1-pro` / `u1.5-lite` / `u1.6-lite` 是**生图模型**（`mode=image`），只能在 `/images/generations`、`/images/edits` 里用；**绝不能**在模型选择器里把它们选成对话模型，也不要传给 `--analysis-model`、`--model` 或 `SN_CHAT_MODEL`——那样 `chat/completions` 会直接回 400「模型未找到」。对话/多模态统一用 `deepseek-v4.1-flash`（或 `sensenova-6.8-flash`）。
+- 守卫已内置：`tools/sn_api.py` 的 `ensure_chat_model()` / `ensure_image_model()` 会在调用前校验模型能力并抛错；`gen_images.py`、`gen_scenes.py`、`script_mode.py`、`preflight.py record` 都接了守卫。选错模型会立刻失败，不会跑到超时。
 
 ## 两种执行模式（设一次，以后不问）
 
