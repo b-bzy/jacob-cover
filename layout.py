@@ -226,9 +226,9 @@ def place(c, obj, xy, soft=0.17, blur=34, dy=18):
     c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
     c.alpha_composite(obj, xy)
 
-def title_block(c, x, y, colw, lines, font_path, max_h=None):
+def title_block(c, x, y, colw, lines, font_path, max_h=None, cap_px=None):
     d = ImageDraw.Draw(c)
-    cap = int(colw * 0.24)
+    cap = int(cap_px) if cap_px else int(colw * 0.24)
     if max_h:
         cap = min(cap, max(18, int(max_h / (1.22 * max(1, len(lines))))))
     f, F = fit(font_path, max(lines, key=len), int(colw * 0.99), cap)
@@ -377,7 +377,8 @@ def build(cfg, aspect):
     max_board_y = H - bottom - bh
     gap = int(H * 0.022)
     max_h = max_board_y - gap - top - 30
-    ty = title_block(c, m, top, colw, cfg["title"], font_path, max_h=max_h)
+    ty = title_block(c, m, top, colw, cfg["title"], font_path, max_h=max_h,
+                     cap_px=cfg.get("title_cap_px"))
     board_y = min(ty + gap, max_board_y)
 
     board_fit = "contain" if (btype == "evidence" or board.get("fit") == "contain") else None
