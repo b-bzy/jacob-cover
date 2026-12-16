@@ -57,7 +57,9 @@ def style_doc(style):
 
 
 def prompt_for(style, aspect):
-    d = style_doc(style).get("prompt", {}) or {}
+    doc = style_doc(style)
+    d = doc.get("prompt", {}) or {}
+    hint = str(doc.get("ref_hint") or "").strip()
     lineage = d.get("lineage", "hand-painted watercolor illustration")
     light = d.get("light_color", "")
     material = d.get("material", "")
@@ -72,13 +74,18 @@ def prompt_for(style, aspect):
         f"{RESERVE[aspect]} "
         "Remove every person, vehicle, animal, signboard, lettering, watermark, UI and frame; "
         "remove any text on buildings or roads. "
-        "Absolutely no typography, no letters, no logo, no frame, no panel, no white card. "
+        "Absolutely no typography, no letters, no logo, no frame, no panel, no white card, "
+        "no arrows, no page numbers, no UI overlay, no image-gallery chrome. "
+        + (hint + " " if hint else "") +
         "Result is only the empty hand-painted backdrop."
     )
 
 
-def data_uri(path: Path) -> str:
+def data_uri(path: Path, ui_crop: bool = True) -> str:
     im = Image.open(path).convert("RGB")
+    if ui_crop:
+        w, h = im.size
+        im = im.crop((int(w * 0.07), int(h * 0.035), int(w * 0.93), int(h * 0.965)))
     im.thumbnail((1280, 1280), Image.LANCZOS)
     buf = io.BytesIO(); im.save(buf, "PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
