@@ -227,10 +227,24 @@ def title_block(c, x, y, colw, lines, font_path, max_h=None):
     c.alpha_composite(br.filter(ImageFilter.GaussianBlur(1.4)))
     return by + int(F * 0.16)
 
-def portrait(c, W, H, p, ratio=0.375):
+def portrait(c, W, H, p, ratio=0.375, pos="br", flip=False, x_off=0.012):
+    """人像：默认右下、画高 37.5%、右侧压出去一点点。
+    pos: br 右下 / bl 左下 / rm 右中 / bc 底部居中
+    flip: 水平镜像（让人物朝向标题/白板）
+    x_off: 左侧内缩或外扩比例（正=往画布内缩，负=往画布外压）
+    """
     ph = int(H * ratio); k = ph / p.height
     p = p.resize((int(p.width * k), ph), Image.LANCZOS)
-    px = W - p.width + int(W * 0.012); py = H - p.height + int(H * 0.006)
+    if flip:
+        p = p.transpose(Image.FLIP_LEFT_RIGHT)
+    if pos == "bl":
+        px = -int(W * 0.012); py = H - p.height + int(H * 0.006)
+    elif pos == "rm":
+        px = W - p.width + int(W * x_off); py = (H - p.height) // 2 + int(H * 0.06)
+    elif pos == "bc":
+        px = (W - p.width) // 2 + int(W * x_off); py = H - p.height + int(H * 0.006)
+    else:
+        px = W - p.width + int(W * x_off); py = H - p.height + int(H * 0.006)
     sh = Image.new("RGBA", c.size, (0, 0, 0, 0))
     a = p.split()[3].point(lambda v: int(v * 0.18))
     col = Image.new("RGBA", p.size, (56, 70, 44, 255)); col.putalpha(a)
@@ -238,7 +252,17 @@ def portrait(c, W, H, p, ratio=0.375):
     c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(W * 0.025))))
     c.alpha_composite(p, (px, py))
 
+def icon_file(name):
+    """图标可来自 icons/ 或 brand-logos/；不存在返回 None。"""
+    for base in (SKILL / "icons", SKILL / "brand-logos"):
+        p = base / name
+        if p.exists():
+            return p
+    return None
+
+
 def icons_on_board(im, w, pad, top, rowH, rows, text_col_w, icon_paths, limit_x=None):
+    icon_paths = [n for n in (icon_paths or []) if icon_file(n)]
     if not icon_paths:
         return
     isz = int(w * 0.075 * (1.35 if w < 900 else 1.0)); gp = int(isz * 0.24)
@@ -262,7 +286,7 @@ def icons_on_board(im, w, pad, top, rowH, rows, text_col_w, icon_paths, limit_x=
     sh = Image.new("RGBA", (w, im.height), (0, 0, 0, 0))
     x = gx
     for rel in icon_paths:
-        obj = icon_3d(SKILL / "icons" / rel, isz)
+        obj = icon_3d(icon_file(rel), isz)
         a = obj.split()[3].point(lambda v: int(v * 0.20))
         col = Image.new("RGBA", obj.size, (70, 58, 42, 255)); col.putalpha(a)
         sh.paste(col, (x + int(isz * 0.04), gy + int(isz * 0.10)), col)
@@ -270,7 +294,7 @@ def icons_on_board(im, w, pad, top, rowH, rows, text_col_w, icon_paths, limit_x=
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(isz * 0.12))))
     x = gx
     for rel in icon_paths:
-        obj = icon_3d(SKILL / "icons" / rel, isz)
+        obj = icon_3d(icon_file(rel), isz)
         im.alpha_composite(obj, (x, gy))
         x += isz + gp
 
@@ -303,6 +327,7 @@ def build(cfg, aspect):
     if not board_font.exists():
         board_font = font_path
     portrait_img = Image.open(style_dir / "portrait.png").convert("RGBA")
+    pc = cfg.get("portrait") or {}
     board = cfg["board"]
     btype = board.get("type", "list")
     if aspect == "4x3":
@@ -376,13 +401,17 @@ def build(cfg, aspect):
             sub = row[2] if len(row) > 2 else ""
             tcw = max(tcw, int(d0.textlength(sub, font=f_s)))
         tcw += int(bw * 0.012)
-        ph = int(H * 0.375); k = ph / portrait_img.height
-        pwid = int(portrait_img.width * k); ppx = W - pwid + int(W * 0.012)
+        ph = int(H * float(pc.get("scale", 0.375))); k = ph / portrait_img.height
+        pwid = int(portrait_img.width * k)
+        ppx = (W - pwid + int(W * float(pc.get("x_off", 0.012)))
+               if pc.get("pos", "br") in ("br", "rm") else -int(W * 0.012))
         icons_on_board(face, bw, int(bw * 0.038), top, rowH, rows, tcw,
                        cfg.get("icons", []), limit_x=ppx - int(bw * 0.015))
     win = extrude(face, depth=12, tilt=-1.2)
     place(c, win, (m, board_y))
-    portrait(c, W, H, portrait_img, 0.375)
+    portrait(c, W, H, portrait_img, float(pc.get("scale", 0.375)),
+             str(pc.get("pos", "br")), bool(pc.get("flip", False)),
+             float(pc.get("x_off", 0.012)))
     return c.convert("RGB")
 
 def verify(img, aspect, cfg=None):

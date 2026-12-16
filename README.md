@@ -92,7 +92,7 @@ python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Log
 | `brand-logos/` | 品牌 Logo（迁移自 oil-cover，商标归各自公司） |
 | `styles/<包>/` | 风格包：三画幅背景、人像、字体、`style.json` 主题色 |
 | `styles/<包>/scenes/<场景>/` | 每片一景的背景（三画幅） |
-| `icons/` | 工具图标（透明 PNG） |
+| `icons/` | 工具图标（透明 PNG，3D 挤出让白板尾部）；也可直接引用 `brand-logos/` 里的产品 Logo |
 | `references/` | 白板形态、证据白板、提示词骨架（抽帧/背景/配图）、品牌资产、背景场景 prompt、十类场景参考图、新形状设计方法 |
 | `tools/` | 脚本模式（`script_mode.py`）、启动体检、config 体检、标题候选、Logo 匹配、证据抽帧选块 + 风格统一（`evidence_style.py`）、白板几何体检、风格板、多风格预览、风格包与场景构建 |
 
@@ -100,7 +100,7 @@ python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Log
 
 - 标题左上两行，占画宽 86–90%；标题高度按剩余空间收缩，短标题也不把白板挤出画布
 - 白板紧跟标题下方（间距 0.022H），标题过长按剩余高度收缩，底边不超过 H-0.035H；宽 80–88%，右缘留 ≥15%；证据块高度按画面比例自适应（34%–46% 画高）
-- 人像画高 37.5%，右下，只压白板右端、不越画布
+- 人像默认画高 37.5%、右下；`config.portrait` 可调大小（scale）、位置（pos: br/bl/rm/bc）、朝向（flip）与右侧偏移（x_off）
 - 白板分隔线只画到文字尾部；图标贴内容块尾部、垂直居中
 - 层序：白板 → 人像 → 标题
 

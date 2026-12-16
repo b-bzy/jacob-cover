@@ -1,0 +1,123 @@
+{
+  "scenes": {
+    "sea-island": {
+      "name": "海岛 · 海平线",
+      "mood": "远方/出海/分配",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "forest-glade": {
+      "name": "林间空地",
+      "mood": "成长/方法/稳",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "sky-birds": {
+      "name": "晴空 · 飞鸟",
+      "mood": "开阔/趋势/轻",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "rain-town": {
+      "name": "雨中町屋",
+      "mood": "下行/压力/怀旧",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": {
+        "video": "钱去哪了（CleanShot 2026-12-14）",
+        "date": "2026-12-15"
+      }
+    },
+    "night-moon": {
+      "name": "夜 · 月与远山",
+      "mood": "凝重/长线/结论",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "tunnel-road": {
+      "name": "隧道公路",
+      "mood": "过渡/转折",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "flower-field": {
+      "name": "花田",
+      "mood": "希望/年轻",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "valley-river": {
+      "name": "溪谷",
+      "mood": "流动/路径",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "snow-hill": {
+      "name": "雪丘",
+      "mood": "冷静/收缩",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "city-dusk": {
+      "name": "黄昏街景",
+      "mood": "现实/城市/打工人",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    },
+    "sea-island-v2": {
+      "name": "海岛 · 海平线（新版）",
+      "mood": "远方/出海/分配",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "last_used": null
+    }
+  },
+  "rule": "一条视频一场景，看气质；不与上一条重复；用后记 last_used",
+  "demo_run": {
+    "date": "2026-12-15",
+    "what": "同一标题+同一漏斗白板，10 景 × 3x4/16x9 联展（讲解用）",
+    "out": "制作中|钱去哪了-2026-12-14/05_过程素材/07_备选封面/场景联展-10景/"
+  }
+}
