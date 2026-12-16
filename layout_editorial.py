@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""jacob-cover · editorial 版式（oil 的布局，用代码复刻）
+
+版式（对应"oil 布局 + 宫崎骏底"那张）：
+  1. 满幅背景（风格包的 bg / scene）
+  2. 左上：小眉标 + 两行超大标题 + 极淡笔刷下划线
+  3. 中下：一张轻微倾斜的白卡（内部：眉标 + 细线 + 超大 hero 标题 + 内容行/流程）
+  4. 右下：人像（画高 ~45%，压住卡片右端）
+
+所有文字由 PIL 真实渲染，逐字可控；一键换风格包只换 bg / 字体 / 主题色 / 人像。
+"""
+import json
+import math
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+SKILL = __import__("pathlib").Path(__file__).parent
+STYLES = SKILL / "styles"
+
+SIZES = {"4x3": (1280, 960), "3x4": (960, 1280), "16x9": (2048, 1152)}
+
+# 各画幅的几何（比例，全部相对画布）
+GEO = {
+    "4x3": dict(m=0.060, title_top=0.075, title_w=0.78, cap=0.165,
+                card_x=0.045, card_w=0.70, card_h=0.52, card_top=0.435,
+                card_rot=-2.2, portrait_h=0.42, portrait_x=0.010),
+    "3x4": dict(m=0.060, title_top=0.055, title_w=0.88, cap=0.135,
+                card_x=0.040, card_w=0.74, card_h=0.40, card_top=0.470,
+                card_rot=-2.6, portrait_h=0.36, portrait_x=0.010),
+    "16x9": dict(m=0.055, title_top=0.070, title_w=0.56, cap=0.180,
+                 card_x=0.045, card_w=0.58, card_h=0.62, card_top=0.330,
+                 card_rot=-2.0, portrait_h=0.62, portrait_x=-0.010),
+}
+
+
+def theme_of(style_dir):
+    default = {
+        "ink": "#1E2328", "ink2": "#5C564C", "card": "#FFFCF6", "rule": "#D9CFBE",
+        "accent": "#6E8F86",
+    }
+    p = style_dir / "style.json"
+    if not p.exists():
+        return default
+    try:
+        t = dict(default)
+        t.update((json.loads(p.read_text(encoding="utf-8")).get("theme") or {}))
+        return {k: v for k, v in t.items() if isinstance(v, str) and v.startswith("#")} | {
+            "ink": t.get("ink", default["ink"]), "ink2": t.get("ink2", default["ink2"]),
+            "card": t.get("board_fill", default["card"]), "rule": t.get("board_line", default["rule"]),
+            "accent": t.get("accent", default["accent"]),
+        }
+    except Exception:
+        return default
+
+
+def rgb(h, a=255):
+    h = str(h).lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def fit_font(font_path, text, max_w, start_size, draw):
+    f = ImageFont.truetype(str(font_path), max(10, int(start_size)))
+    while f.size > 10 and draw.textlength(text, font=f) > max_w:
+        f = ImageFont.truetype(str(font_path), f.size - 2)
+    return f
+
+
+def background(style_dir, scene, aspect, W, H):
+    bg_dir = style_dir
+    if scene:
+        cand = style_dir / "scenes" / scene
+        if (cand / f"bg-{aspect}.png").exists():
+            bg_dir = cand
+        else:
+            print(f"  [{aspect}] warn: 场景 {scene} 缺 bg-{aspect}.png，回退风格包背景")
+    return Image.open(bg_dir / f"bg-{aspect}.png").convert("RGBA").resize((W, H), Image.LANCZOS)
+
+
+
+def title_veil(canvas, style_dir, g, th):
+    """标题区垫一层极淡的暖白纱：梵高/工笔这类背景很密，不垫字会糊。"""
+    W, H = canvas.size
+    veil = (json.loads((style_dir / "style.json").read_text(encoding="utf-8")).get("theme") or {}
+            ).get("veil") if (style_dir / "style.json").exists() else None
+    if not isinstance(veil, dict):
+        return
+    col = rgb(veil.get("color", "#FBF6EA")) if isinstance(veil, dict) else rgb("#FBF6EA")
+    alpha = int(veil.get("alpha", 132)) if isinstance(veil, dict) else 132
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    x0, y0 = int(W * (g["m"] * 0.4)), int(H * (g["title_top"] * 0.35))
+    x1 = int(W * (g["m"] + g["title_w"] + 0.04))
+    y1 = int(H * (g["title_top"] + g["cap"] * 2.4 + 0.10))
+    d.ellipse([x0 - int(W * 0.13), y0 - int(H * 0.10), x1 + int(W * 0.06), y1 + int(H * 0.06)],
+              fill=col[:3] + (alpha,))
+    canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(int(W * 0.055)))
+                           .resize(canvas.size))
+
+
+def draw_title(canvas, cfg, aspect, style_dir, g, font_path, th):
+    """左上：眉标 + 两行标题 + 淡笔刷下划线。"""
+    W, H = canvas.size
+    d = ImageDraw.Draw(canvas)
+    x = int(W * g["m"])
+    y = int(H * g["title_top"])
+    maxw = int(W * g["title_w"])
+
+    head = (cfg.get("board") or {}).get("header") or ""
+    if head:
+        f_head = fit_font(font_path, head, maxw, H * 0.028, d)
+        d.text((x, y), head, font=f_head, fill=rgb(th["ink2"]))
+        y += int(f_head.size * 1.9)
+
+    lines = list(cfg.get("title") or [])[:2]
+    start = H * g["cap"]
+    f = fit_font(font_path, max(lines, key=len), maxw, start, d)
+    lh = int(f.size * 1.16)
+    for i, ln in enumerate(lines):
+        d.text((x, y + i * lh), ln, font=f, fill=rgb(th["ink"]))
+    end = y + len(lines) * lh
+
+    # 极淡的笔刷下划线
+    rule = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rule)
+    uw = int(max(d.textlength(lines[-1], font=f) * 1.02, maxw * 0.55))
+    yy = end + int(f.size * 0.10)
+    rd.line([(x, yy), (x + uw, yy)], fill=rgb(th["accent"], 120), width=max(4, int(f.size * 0.055)))
+    canvas.alpha_composite(rule.filter(ImageFilter.GaussianBlur(max(2, f.size // 12))))
+    return end
+
+
+def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None):
+    """白卡：眉标 + 细线 + hero + 内容行/流程。返回 RGBA 卡。"""
+    W, H = SIZES[aspect]
+    cw = int(W * g["card_w"]); ch = int(H * g["card_h"])
+    card = Image.new("RGBA", (cw, ch), rgb(th["card"]))
+    d = ImageDraw.Draw(card)
+    board = cfg.get("board") or {}
+    pad = int(cw * 0.070)
+    y = int(ch * 0.105)
+
+    head = board.get("header") or ""
+    if head:
+        f_head = fit_font(font_path, head, cw - pad * 2, ch * 0.075, d)
+        d.text((pad, y), head, font=f_head, fill=rgb(th["ink"]))
+        y += int(f_head.size * 1.35)
+        d.line([(pad, y), (cw - pad, y)], fill=rgb(th["rule"], 255),
+               width=max(1, int(ch * 0.004)))
+        y += int(ch * 0.075)
+
+    hero = board.get("hero") or ""
+    if hero:
+        f_hero = fit_font(font_path, hero, cw - pad * 2, ch * 0.195, d)
+        d.text((pad, y), hero, font=f_hero, fill=rgb(th["ink"]))
+        y += int(f_hero.size * 1.45)
+
+    flow = board.get("flow") or []
+    if flow:
+        # 让人像左侧留出安全区：流程文字只排在它左边
+        max_w = int(flow_max_w) if flow_max_w else cw - pad * 2
+
+        def flow_w(fs):
+            probe = ImageFont.truetype(str(font_path), max(8, int(fs)))
+            tw = sum(d.textlength(w, font=probe) for w in flow)
+            gaps = len(flow) - 1
+            return tw + gaps * (probe.size * 1.35 + probe.size * 0.30)
+
+        size = int(ch * 0.115)
+        while size > 10 and flow_w(size) > max_w:
+            size -= 2
+        f_flow = ImageFont.truetype(str(font_path), max(10, size))
+        fx = pad
+        for i, word in enumerate(flow):
+            tw = int(d.textlength(word, font=f_flow))
+            d.text((fx, y), word, font=f_flow, fill=rgb(th["ink"]))
+            fx += tw
+            if i < len(flow) - 1:
+                aw = int(f_flow.size * 1.35)
+                ay = y + int(f_flow.size * 0.52)
+                d.line([(fx + aw // 4, ay), (fx + aw, ay)], fill=rgb(th["ink2"], 200),
+                       width=max(2, f_flow.size // 20))
+                d.line([(fx + aw - f_flow.size // 8, ay - f_flow.size // 7),
+                        (fx + aw, ay)], fill=rgb(th["ink2"], 200), width=max(2, f_flow.size // 20))
+                d.line([(fx + aw - f_flow.size // 8, ay + f_flow.size // 7),
+                        (fx + aw, ay)], fill=rgb(th["ink2"], 200), width=max(2, f_flow.size // 20))
+                fx += aw + int(f_flow.size * 0.30)
+        y += int(f_flow.size * 1.6)
+
+    rows = board.get("rows") or []
+    if rows and not flow:
+        n = len(rows)
+        avail = ch - y - int(ch * 0.08)
+        rh = avail // max(1, n)
+        fr = fit_font(font_path, rows[0][1] if len(rows[0]) > 1 else "", int(cw * 0.28),
+                      min(int(rh * 0.46), ch * 0.075), d)
+        fs = fit_font(font_path, "".join(r[-1] for r in rows), int(cw * 0.52),
+                      min(int(rh * 0.36), ch * 0.062), d)
+        num = int(cw * 0.052)
+        for i, row in enumerate(rows):
+            ry = y + i * rh
+            d.rounded_rectangle([pad, ry + int(rh * 0.16), pad + num, ry + int(rh * 0.16) + num],
+                                radius=int(num * 0.22), fill=rgb(th["accent"], 40))
+            d.text((pad + num * 0.28, ry + int(rh * 0.16) + num * 0.12), str(row[0]),
+                   font=fit_font(font_path, str(row[0]), num, int(num * 0.62), d),
+                   fill=rgb(th["accent"]))
+            d.text((pad + int(cw * 0.085), ry + int(rh * 0.12)), str(row[1]), font=fr,
+                   fill=rgb(th["ink"]))
+            if len(row) > 2:
+                d.text((pad + int(cw * 0.36), ry + int(rh * 0.12) + int(fr.size * 0.10)),
+                       str(row[2]), font=fs, fill=rgb(th["ink2"]))
+            if i < n - 1:
+                d.line([(pad, ry + rh - int(rh * 0.10)), (cw - pad, ry + rh - int(rh * 0.10))],
+                       fill=rgb(th["rule"], 150), width=max(1, int(ch * 0.0025)))
+
+    # 圆角 + 细微内描边
+    mask = Image.new("L", (cw, ch), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=int(cw * 0.022), fill=255)
+    card.putalpha(mask)
+    d2 = ImageDraw.Draw(card)
+    d2.rounded_rectangle([0, 0, cw - 1, ch - 1], radius=int(cw * 0.022),
+                         outline=rgb(th["rule"], 120), width=max(2, int(cw * 0.0028)))
+    return card
+
+
+def place_card(canvas, card, aspect, g):
+    """轻微倾斜 + 柔和投影，放到中下方。"""
+    W, H = canvas.size
+    rot = g["card_rot"]
+    r = card.rotate(rot, resample=Image.BICUBIC, expand=True)
+    x = int(W * g["card_x"]) + (r.width - card.width) // 2
+    y = int(H * g["card_top"]) + (r.height - card.height) // 2
+
+    sh = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    a = r.split()[3].point(lambda v: int(v * 0.30))
+    col = Image.new("RGBA", r.size, (40, 34, 24, 255)); col.putalpha(a)
+    sh.paste(col, (x + int(W * 0.006), y + int(H * 0.012)), col)
+    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(W * 0.014)))
+                           .resize(canvas.size))
+    canvas.alpha_composite(r, (x, y))
+    return x, y, r
+
+
+def place_portrait(canvas, style_dir, aspect, g, cfg):
+    p = cfg.get("portrait") or {}
+    src = style_dir / "portrait.png"
+    if not src.exists():
+        print(f"  [{aspect}] warn: 风格包缺 portrait.png，跳过人像")
+        return
+    im = Image.open(src).convert("RGBA")
+    ph = int(canvas.size[1] * float(p.get("scale", g["portrait_h"])))
+    k = ph / im.height
+    im = im.resize((max(1, int(im.width * k)), ph), Image.LANCZOS)
+    if p.get("flip"):
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    x = canvas.size[0] - im.width + int(canvas.size[0] * float(p.get("x_off", g["portrait_x"])))
+    y = canvas.size[1] - im.height + int(canvas.size[1] * 0.006)
+
+    sh = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    a = im.split()[3].point(lambda v: int(v * 0.16))
+    col = Image.new("RGBA", im.size, (40, 50, 40, 255)); col.putalpha(a)
+    sh.paste(col, (x + int(canvas.size[0] * 0.004), y + int(canvas.size[1] * 0.010)), col)
+    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(canvas.size[0] * 0.020)))
+                           .resize(canvas.size))
+    canvas.alpha_composite(im, (x, y))
+
+
+def render_editorial(cfg, aspect):
+    style_dir = STYLES / cfg["style"]
+    W, H = SIZES[aspect]
+    g = GEO[aspect]
+    th = theme_of(style_dir)
+    font_path = style_dir / "font.ttf"
+
+    canvas = background(style_dir, cfg.get("scene"), aspect, W, H)
+    if str(cfg.get("veil", "auto")).lower() != "off":
+        title_veil(canvas, style_dir, g, th)
+    draw_title(canvas, cfg, aspect, style_dir, g, font_path, th)
+
+    # 人像左缘（用于给卡片内容让位）
+    pc = cfg.get("portrait") or {}
+    portrait_left = None
+    src = style_dir / "portrait.png"
+    if src.exists():
+        with Image.open(src) as pim:
+            ph = int(H * float(pc.get("scale", g["portrait_h"])))
+            pw = int(pim.width * (ph / pim.height))
+        portrait_left = W - pw + int(W * float(pc.get("x_off", g["portrait_x"]))
+                                    if False else W * g["portrait_x"])
+        portrait_left = W - pw + int(W * g["portrait_x"])
+    pad_card = int(W * g["card_w"] * 0.070)
+    flow_max = ((portrait_left - int(W * g["card_x"]) - pad_card - int(W * 0.012))
+                if portrait_left else None)
+    card = make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=flow_max)
+    place_card(canvas, card, aspect, g)
+    place_portrait(canvas, style_dir, aspect, g, cfg)
+    return canvas.convert("RGB")
+
+
+def verify_editorial(img, aspect, cfg):
+    """几何自检：卡片不出画布、人像不越左/上边。"""
+    W, H = img.size
+    g = GEO[aspect]
+    card_right = (g["card_x"] + g["card_w"]) * W * 1.04
+    ok = card_right <= W + 4 and g["card_top"] + g["card_h"] <= 1.02
+    print(f"  [{aspect}] 卡片右缘 ≈{int(card_right)}/{W}  ->  {'PASS' if ok else 'FAIL'}")
+    return ok

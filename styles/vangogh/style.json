@@ -1,0 +1,44 @@
+{
+  "name": "梵高 · 厚涂油画",
+  "positioning": "厚涂笔触、漩涡状纹理、浓烈饱和（明黄/钴蓝/赭红），自然景物主题",
+  "best_for": [
+    "情绪",
+    "故事",
+    "观念",
+    "叙事"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "Van Gogh style oil painting, thick impasto brushstrokes, swirling turbulent sky",
+    "light_color": "strong golden light, glowing halo around the sun and moon, deep cobalt #1F4E9C, viridian #2E6B5A, ochre #C98B2E, warm wheat #D9B44A, night crimson #8C3B2E",
+    "material": "visible impasto ridges, swirling directional strokes, bold contour lines, high saturation, painterly movement",
+    "composition": "upper-left kept calm and open for the two-line title; lower third a rolling sunlit field with cypress trees on the RIGHT edge as a standing ground; one swirling sky mass upper right",
+    "negatives": "no people, no text, no watermark, no photo realism, no flat vector shapes, no dark muddy foreground behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + rembg 抠像",
+    "prompt": "Repaint this photo as a Van Gogh style oil portrait of the same person: short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand in a peace sign, upper body facing the camera, thick impasto brushstrokes, swirling directional strokes, bold dark outlines, saturated cobalt/viridian/ochre palette, plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#1A1712",
+    "ink2": "#5A5248",
+    "cream": "#F3EDDF",
+    "accent": "#C9873A",
+    "board_fill": "#FBF6EA",
+    "board_line": "#DDD2BC",
+    "board_head": "#F4ECDA",
+    "board_text": "#4A4238",
+    "board_num": "#8E7A5C",
+    "board_sub": "#6E6455",
+    "board_rowline": "#DED2BA",
+    "board_dots": [
+      "#C9BCA4",
+      "#C9BCA4",
+      "#C9BCA4"
+    ],
+    "veil": {
+      "color": "#FBF6EA",
+      "alpha": 168
+    }
+  }
+}

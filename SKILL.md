@@ -311,3 +311,39 @@ python3 tools/preflight.py record --style ink \
 - 交付前不目测就宣称完成
 - 不许把上一条视频的形状当默认；关系对不上还硬套形状，比画得丑更严重
 - 不许把上一条视频的背景场景当默认；`_placeholder/` 下的程序化占位图禁止交付
+
+## 版式（editorial）与风格包
+
+`config.layout = "editorial"` 启用 oil 那套布局，用代码复刻（不是整图生成）：
+
+1. 满幅背景（风格包 `bg-<aspect>.png` 或 `scenes/<场景>/`）
+2. 左上：小眉标 + 两行超大标题 + 极淡笔刷下划线
+3. 中下：一张轻微倾斜的白卡（眉标 + 细线 + 超大 hero 标题 + 流程/五行）
+4. 右下：人像（默认画高 36%–42%，压住卡片右端）
+
+```json
+{
+  "layout": "editorial",
+  "style": "ghibli",
+  "title": ["B端产品第一步", "先做自己的一人公司"],
+  "board": {"type": "card", "header": "OPC 内容工作流", "hero": "先梳理流程",
+            "flow": ["选题", "脚本", "拍摄", "成品"]},
+  "portrait": {"scale": 0.36}
+}
+```
+
+- 卡片内容支持 `flow`（流程箭头）或 `rows`（五行清单）
+- 人像左侧自动留安全区，流程文字不会被人像压住
+- `style: "random"`：从「bg×3 + portrait + style.json」齐全的包里随机选
+
+### 风格包附录
+
+| 包 | 定位 | 生成方式 |
+| --- | --- | --- |
+| `ghibli` | 宫崎骏 · 水彩田园 | 原有 10 场景 + `sea-island-v2` |
+| `ink` | 国风水墨淡彩 | 4 场景 |
+| `vangogh` | 梵高 · 厚涂油画 | `tools/build_new_style.py --name vangogh` |
+| `guohua` | 国画 · 青绿水墨 | `tools/build_new_style.py --name guohua` |
+
+`tools/build_new_style.py` 一次建齐：`bg-4x3/3x4/16x9.png`、`portrait.png`（原照片转该画风 + 本地白底抠像）、`font.ttf`、`style.json`、`sample.png`。
+新增风格三步：改 `PACKS` 的 prompt → 跑脚本 → `--style` 写包名。

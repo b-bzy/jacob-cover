@@ -87,7 +87,9 @@ python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Log
 | 路径 | 作用 |
 | --- | --- |
 | `SKILL.md` | 技能主说明：Ask-gate、流程、硬规则、换件指南 |
-| `layout.py` | 版式引擎：读 config 出三画幅 + 几何自检（标题按剩余空间收缩、白板紧跟标题） |
+| `layout.py` | 版式引擎：读 config 出三画幅 + 几何自检；`layout: "editorial"` 走 oil 式布局 |
+| `layout_editorial.py` | editorial 版式：眉标 + 大标题 + 倾斜白卡 + 人像，流程自动避让人像 |
+| `tools/build_new_style.py` | 一键建新风格包（bg×3 + 人像 + 字体 + style.json + sample） |
 | `diagram.py` | 关系图绘制（funnel / split） |
 | `brand-logos/` | 品牌 Logo（迁移自 oil-cover，商标归各自公司） |
 | `styles/<包>/` | 风格包：三画幅背景、人像、字体、`style.json` 主题色 |

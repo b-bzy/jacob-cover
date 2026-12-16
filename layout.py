@@ -482,14 +482,25 @@ def main():
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     all_ok = True
+    if str(cfg.get("style", "")).lower() == "random":
+        import random
+        packs = sorted(d.parent.name for d in STYLES.glob("*/style.json")
+                       if (d.parent / "bg-3x4.png").exists() and (d.parent / "portrait.png").exists())
+        cfg["style"] = random.choice(packs) if packs else "ghibli"
+        print(f"  [style] random -> {cfg['style']}")
+    editorial = str(cfg.get("layout", "")).lower() == "editorial"
+    if editorial:
+        import layout_editorial
     for aspect in cfg.get("aspects", ["4x3", "3x4", "16x9"]):
-        img = build(cfg, aspect)
+        img = (layout_editorial.render_editorial(cfg, aspect) if editorial
+               else build(cfg, aspect))
         if aspect == "16x9":
             img = img.resize((1280, 720), Image.LANCZOS)
         out = out_dir / f"正式封面_{aspect}.png"
         img.save(out)
         print(f"  [{aspect}] saved {out} {img.size}")
-        all_ok &= verify(img, aspect, cfg)
+        all_ok &= (layout_editorial.verify_editorial(img, aspect, cfg) if editorial
+                   else verify(img, aspect, cfg))
     print("ALL PASS" if all_ok else "HAS FAILURES")
 
 if __name__ == "__main__":

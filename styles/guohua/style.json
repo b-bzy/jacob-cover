@@ -1,0 +1,41 @@
+{
+  "name": "国画 · 青绿水墨",
+  "positioning": "淡墨晕染、气韵生动，兼工笔设色；宣纸底色，安静有文化底色",
+  "best_for": [
+    "方法",
+    "复盘",
+    "判断",
+    "成长"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "Chinese ink-wash landscape painting (水墨山水 / 青绿淡彩)",
+    "light_color": "soft diffused daylight, rice paper #F5EFE4, ink grey-brown #4A4238, mineral azurite #5E8BA8, malachite #6E8F6B, pale ochre #C0A67A",
+    "material": "visible rice-paper fiber, ink diffusion halos, thin 1-2px brush contour along each ridge, pale mineral colour washes, everything low contrast",
+    "composition": "upper-left and left half MUST stay empty pale paper for the title; lower third a riverbank with ink-washed rocks on the RIGHT edge as a standing ground; distant layered mountain ridges in the upper right",
+    "negatives": "no people, no text, no watermark, no photo realism, no saturated neon, no hard black shadow mass behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + rembg 抠像",
+    "prompt": "Repaint this photo as a Chinese ink-wash 淡彩 portrait of the same person: short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand in a peace sign, upper body facing the camera, thin ink contour lines with brush-width variation, very pale diluted pigment (pale ochre skin, indigo denim), soft watercolor bleeding, rice-paper texture, low saturation, plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#201C18",
+    "ink2": "#5A5248",
+    "cream": "#F3EDDF",
+    "accent": "#6E8F6B",
+    "board_fill": "#FBF6EA",
+    "board_line": "#DDD2BC",
+    "board_head": "#F4ECDA",
+    "board_text": "#4A4238",
+    "board_num": "#8E7A5C",
+    "board_sub": "#6E6455",
+    "board_rowline": "#DED2BA",
+    "board_dots": [
+      "#C9BCA4",
+      "#C9BCA4",
+      "#C9BCA4"
+    ],
+    "veil": null
+  }
+}
