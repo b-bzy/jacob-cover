@@ -170,10 +170,10 @@ python3 tools/preflight.py record --style ink \
    它做四步：本地预筛（降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取最清晰帧）→
    **DeepSeek flash（`deepseek-v4.1-flash`，多模态）** 按 `references/提示词骨架.md`（A 段）看候选帧，
    选「最能证明主题的一块」并给归一化裁切框 → 裁出 `evidence_raw_<aspect>.png` →
-   **SenseNova `sensenova-u1-pro` 图生图**把裁块重绘成干净的「内容卡」`evidence_<aspect>.png`（保留真实文字、去掉浏览器栏/网址/价格/人像/字幕，不带外框和窗口栏）。
+   **SenseNova `sensenova-u1-pro` 图生图**把裁块重绘成**编辑级内容卡** `evidence_<aspect>.png`：小眉标 + 细分割线 + 超大 hero 标题 + 大字要点（三层硬层级，标题原文逐字，5 个要点不丢）；不带外框和窗口栏（由 `board_chrome` 叠加）。
    - 选块标准：有完整边框/背景的一块界面或卡片（结果面板 / 对比视图 / 作品卡 / 高完成度展示）；避开纯标题页、空白加载、密麻小正文墙、散落装饰大字
    - 裁切：最短边 ≥ 画面 40%，四周留 6%，必须完整包住这块、不切半截字；**不因网址/价格换帧**（清洗交给 U1 重绘）
-   - `--no-rebuild` 直接用原始裁块（文字绝对准确时用）；`--frame N --box "x,y,w,h"` 手动指定帧与裁框
+   - `--no-rebuild` 直接用原始裁块（文字绝对准确时用，可再跑 `tools/evidence_style.py` 只统一画风）；`--frame N --box "x,y,w,h"` 手动指定帧与裁框；`--header` 眉标、`--headline` hero 标题原文
    - 三个画幅各跑一次；`board.images` 映射到各自文件：`{"board":{"type":"evidence","images":{"4x3":"…","3x4":"…","16x9":"…"},"header":"…"}}`
    - `state.json` 的 `evidence_enabled` 默认 true；设为 false 才关闭（脚本模式会拒绝 `--board-type evidence`）
 3.5. **复用还是新造（必跑，不许跳）**

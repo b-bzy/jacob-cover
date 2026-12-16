@@ -134,37 +134,48 @@ def content_prompt(subject: str, aspect: str, style_doc: dict | None = None) -> 
 BOARD_SIZES = {"4x3": "1728x640", "3x4": "1280x640", "16x9": "2048x640"}
 
 
-def evidence_rebuild_prompt(aspect: str, header: str = "") -> str:
-    """把选中的真实内容块重绘成一张干净的"内容卡"（白板里那块），由 U1 生图。
+def evidence_rebuild_prompt(aspect: str, header: str = "", headline: str = "") -> str:
+    """把选中的真实内容块重绘成一张干净的「编辑级内容卡」（白板里那块），由 U1 生图。
 
-    保留真实内容（中文文字、层级、数据），去掉浏览器栏/网址/价格/人像/字幕/水印；
-    图里不带外框和窗口栏（窗口栏由 layout.py 叠加）。"""
+    版式借 oil-cover 的排版秩序：小眉标 + 细分割线 + 超大粗体标题 + 大字要点，
+    但内容必须逐字来自裁块；图里不带外框和窗口栏（窗口栏由 layout.py 叠加）。"""
     sizes = {"4x3": "2.7:1 wide", "3x4": "2:1 wide", "16x9": "3.2:1 wide"}[aspect]
-    head = f' Optional small section label "{header}" (only if it is readable in Image 1).' if header else ""
+    eyebrow = f' Eyebrow line: "{header}", set small (about 0.30x the headline size), letter-spaced.' if header else ""
+    hero = (f' Hero headline: "{headline}" — render it VERBATIM, as the single largest text on the card, '
+            f'heavy editorial serif or heavy modern sans, roughly 22%-30% of the card height.') if headline else \
+           ' Hero headline: use the source\'s own primary heading (the largest heading in Image 1) VERBATIM, ' \
+           'as the single largest text on the card, roughly 22%-30% of the card height.'
     return "\n".join([
-        "Use case: rebuild one real reference frame into a clean content card for a video-cover whiteboard.",
-        "Input: Image 1 is a real screen crop selected from a video. Treat it as the source of truth for content.",
-        "Task: redraw ONLY the meaningful content of Image 1 as a clean, modern, readable content card — "
-        "the same information, larger and clearer. Do not add new facts, numbers, labels, or sections.",
-        f"Canvas: exact {sizes} horizontal card (no margins, no outer border, no device frame, no background scene; "
-        "the card fills the entire canvas edge to edge). The window bar and rounded frame are added later by code.",
-        "Layout: keep the source's structure and reading order (rows, columns, numbered steps, labels) but simplify to "
-        "2-5 large rows/blocks; every line of text must be fully visible and not cut; align on a clear grid. "
-        "Keep EVERY numbered item from the source (e.g. points 1-5); never drop, merge or renumber items. "
+        "Use case: rebuild one real reference frame into an editorial content card for a video-cover whiteboard.",
+        "Input: Image 1 is a real screen crop selected from a video. It is the only source of truth for content.",
+        "Task: redraw ONLY the meaningful content of Image 1 as a magazine-style editorial card — same information, "
+        "far stronger hierarchy, larger type. Do not add new facts, numbers, labels, or sections.",
+        f"Canvas: exact {sizes} horizontal card, flat, no margins, no outer border, no device frame, no scene "
+        "background (code adds the window bar and rounded frame later).",
+        "HARD HIERARCHY — this is the whole point of the card:",
+        " 1) an eyebrow line at the very top, small and quiet, with a THIN hairline rule directly under it "
+        "spanning most of the card width;"
+        f" 2) then ONE hero headline, by far the biggest element on the card;{eyebrow}"
+        f"{hero}"
+        " 3) then the supporting content as large, crisp, generously spaced rows (2-5 rows), each row's type "
+        "about 0.55x the headline size — big enough to read at thumbnail size, never tiny body text.",
+        "Typography: heavy high-contrast Chinese (Source Han Serif Heavy / a bold Song or a heavy modern sans), "
+        "deep charcoal #111827 on warm off-white #FFFCF6, tight leading on the headline, airy leading on rows. "
+        "No text smaller than 4.5% of the card height. Left-align everything on one grid.",
+        "Keep EVERY numbered item from the source (e.g. 1-5); never drop, merge or renumber. "
         "Keep the original wording verbatim — do not correct, translate or paraphrase.",
-        "Typography: crisp modern Chinese sans-serif (like PingFang SC / Source Han Sans), dark charcoal (#111827) "
-        "text on a warm off-white (#FFFCF6) card, clear hierarchy (section labels bold, body regular), generous line "
-        "spacing, no text smaller than 4% of the card height.",
-        "Colour: refined editorial palette — warm off-white base, charcoal text, at most one muted accent colour "
-        "(soft celadon / warm sand); thin light dividers; flat, no gradients.",
+        "Colour: warm off-white base, charcoal text, at most one muted accent (soft celadon or warm sand) used only "
+        "on small square step numbers; thin light dividers; flat, no gradients, no cards inside cards.",
         "Cleanup: remove browser bars, tabs, URLs, domain text, price tags, currency figures, avatars, webcam bubbles, "
-        "subtitles, watermarks, sidebars, toolbars, timestamps, and all tiny unreadable noise." + head,
+        "subtitles, watermarks, sidebars, toolbars, timestamps, and all tiny unreadable noise.",
         "FORBIDDEN: ZERO people, faces, avatars, webcam; ZERO URLs or domain text; ZERO prices or currency; "
-        "ZERO watermark/logo; ZERO photo realism, 3D, neon or plastic gradients; ZERO garbled or half-cut Chinese "
-        "characters; ZERO fake checklists, emoji, or invented icons; ZERO outer border/frame/browser chrome.",
-        "Avoid: dark background, tilted cards, drop shadows, extra panels, decorative blobs, dense tiny text walls.",
-        "Return exactly one flat content-card image.",
-    ])
+        "ZERO watermark/logo; ZERO photo realism, 3D, neon, gradients or glassy panels; ZERO garbled or half-cut "
+        "Chinese characters; ZERO fake checklists, emoji or invented icons; ZERO outer border, browser chrome or "
+        "nested window frames; ZERO dense tiny text walls.",
+        "Avoid: dark background, tilted card, drop shadow, extra panels, decorative blobs, three or more text sizes "
+        "competing with the headline.",
+        "Return exactly one flat editorial content-card image.",
+    ]) + "\n"
 
 
 def tighten_prompt(header: str = "") -> str:

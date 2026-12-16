@@ -151,23 +151,44 @@ def board_image_face(src, w, h, fit=None):
     im.putalpha(mask)
     return im
 
-def board_chrome(face, header, font_path):
-    """图版白板统一补窗口栏：三个圆点 + 横条标题（模板固定，参数同列表版）。"""
+def board_chrome(face, header, font_path, frame="plain"):
+    """窗口栏：三个圆点 + 横条标题。
+    frame="window"：做成"电脑程序窗口"——深一档的窗框、灰调标题栏、标准红黄绿三点、
+                   标题栏底部分隔线、内侧留白，看起来像真窗口浮在背景上。
+    """
     W, H = face.size
     d = ImageDraw.Draw(face)
     bar = int(H * 0.135)
     r = int(W * 0.022)
-    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=r, outline=(224, 214, 198, 255),
-                        width=max(2, W // 420))
-    d.rounded_rectangle([0, 0, W - 1, bar], radius=r, fill=(250, 246, 238, 255))
-    d.rectangle([0, bar - int(bar * 0.45), W - 1, bar], fill=(250, 246, 238, 255))
-    d.line([(0, bar), (W - 1, bar)], fill=(224, 214, 198, 255), width=max(1, W // 700))
-    for i, c in enumerate([(238, 120, 108), (240, 190, 96), (140, 196, 140)]):
-        cx = int(W * 0.024) + i * int(W * 0.021); cy = int(bar * 0.50)
-        rr = max(3, int(W * 0.0042))
-        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=c + (255,))
-    f_bar = ImageFont.truetype(str(font_path), max(10, int(bar * 0.44)))
-    d.text((int(W * 0.095), int(bar * 0.30)), header, font=f_bar, fill=(78, 70, 60))
+    if frame == "window":
+        stroke = max(3, int(W * 0.0035))
+        bar_fill = (238, 234, 224, 255)
+        bar_line = (206, 196, 180, 255)
+        ink = (58, 52, 44)
+        d.rounded_rectangle([0, 0, W - 1, H - 1], radius=r, outline=(150, 140, 124, 255), width=stroke)
+        d.rounded_rectangle([0, 0, W - 1, bar], radius=r, fill=bar_fill)
+        d.rectangle([0, bar - int(bar * 0.5), W - 1, bar], fill=bar_fill)
+        d.line([(0, bar), (W - 1, bar)], fill=bar_line, width=max(2, int(W * 0.0018)))
+        dots = [(255, 95, 86), (255, 189, 46), (39, 201, 63)]
+        for i, col in enumerate(dots):
+            cx = int(W * 0.026) + i * int(W * 0.026); cy = int(bar * 0.50)
+            rr = max(4, int(W * 0.0058))
+            d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=col + (255,))
+            d.arc([cx - rr, cy - rr, cx + rr, cy + rr], 200, 330, fill=(120, 100, 80, 90), width=1)
+        f_bar = ImageFont.truetype(str(font_path), max(10, int(bar * 0.42)))
+        d.text((int(W * 0.105), int(bar * 0.30)), header, font=f_bar, fill=ink)
+    else:
+        d.rounded_rectangle([0, 0, W - 1, H - 1], radius=r, outline=(224, 214, 198, 255),
+                            width=max(2, W // 420))
+        d.rounded_rectangle([0, 0, W - 1, bar], radius=r, fill=(250, 246, 238, 255))
+        d.rectangle([0, bar - int(bar * 0.45), W - 1, bar], fill=(250, 246, 238, 255))
+        d.line([(0, bar), (W - 1, bar)], fill=(224, 214, 198, 255), width=max(1, W // 700))
+        for i, col in enumerate([(238, 120, 108), (240, 190, 96), (140, 196, 140)]):
+            cx = int(W * 0.024) + i * int(W * 0.021); cy = int(bar * 0.50)
+            rr = max(3, int(W * 0.0042))
+            d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=col + (255,))
+        f_bar = ImageFont.truetype(str(font_path), max(10, int(bar * 0.44)))
+        d.text((int(W * 0.095), int(bar * 0.30)), header, font=f_bar, fill=(78, 70, 60))
     return face
 
 def icon_3d(path, size, depth=None):
@@ -380,13 +401,14 @@ def build(cfg, aspect):
             if btype == "evidence" and board.get("chrome", True):
                 # 证据卡自带内容，窗口栏不能压住它：先留出 bar 的高度，再把卡放进去
                 bar = int(bh * 0.135)
-                content = board_image_face(src, bw, bh - bar, fit=board_fit)
+                inset = int(bw * 0.012) if str(board.get("frame", "plain")) == "window" else 0
+                content = board_image_face(src, bw - inset * 2, bh - bar - inset, fit=board_fit)
                 face = Image.new("RGBA", (bw, bh), hex_rgba(THEME["board_fill"])[:3] + (255,))
-                face.alpha_composite(content, (0, bar))
+                face.alpha_composite(content, (inset, bar))
             else:
                 face = board_image_face(src, bw, bh, fit=board_fit)
         if board.get("chrome", True):
-            face = board_chrome(face, board.get("header", ""), board_font)
+            face = board_chrome(face, board.get("header", ""), board_font, str(board.get("frame", "plain")))
     else:
         face = board_face(bw, bh, board.get("header", ""), board.get("rows", []), board_font)
         # 图标画在白板内

@@ -5,7 +5,7 @@
   1. 本地预筛：ffmpeg 降采样扫全片，按清晰度/亮度/内容度硬过滤，分桶取每桶最清晰的一帧
   2. 多模态选块：DeepSeek flash 看候选帧，选出「最能证明主题的一块」，给出裁切框
   3. 裁块落盘：evidence_raw_<aspect>.png（原样裁块）
-  4. U1 重绘（可选，默认关）：--rebuild 时用 SenseNova U1-Pro 把裁块重绘成干净的"内容卡"；
+  4. U1 重绘（默认开）：用 SenseNova U1-Pro 把裁块重绘成"编辑级内容卡"（小眉标+细线+超大标题+大字要点）；--no-rebuild 保留原样；
      默认保留真实裁块（内容保真优先），风格统一由 tools/evidence_style.py 负责
 
 用法：
@@ -118,7 +118,7 @@ def _data_uri(path: Path) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def rebuild_board(raw_crop: Path, aspect: str, header: str, out: Path, model: str) -> bool:
+def rebuild_board(raw_crop: Path, aspect: str, header: str, out: Path, model: str, headline: str = "") -> bool:
     """U1 把裁块重绘成干净的内容卡。失败返回 False（保留原始裁块）。"""
     key = sn_api.api_key()
     if not key:
@@ -129,7 +129,7 @@ def rebuild_board(raw_crop: Path, aspect: str, header: str, out: Path, model: st
     except Exception as e:
         print(f"[warn] {e}", file=sys.stderr)
         return False
-    prompt = prompt_framework.evidence_rebuild_prompt(aspect, header)
+    prompt = prompt_framework.evidence_rebuild_prompt(aspect, header, headline)
     size = prompt_framework.BOARD_SIZES[aspect]
     payload = {"model": model, "prompt": prompt, "size": size,
                "images": [{"image_url": _data_uri(raw_crop)}]}
@@ -181,9 +181,10 @@ def main():
     ap.add_argument("--box", default="", help='手动裁框 "x,y,w,h"（归一化 0-1），跳过模型')
     ap.add_argument("--tighten", action=argparse.BooleanOptionalAction, default=True,
                     help="第二轮把选中的块再抠紧到单张卡片（默认开）")
-    ap.add_argument("--rebuild", action=argparse.BooleanOptionalAction, default=False,
-                    help="用 U1-Pro 把裁块重绘成干净内容卡（默认关：保留真实裁块，风格统一交给 evidence_style）")
+    ap.add_argument("--rebuild", action=argparse.BooleanOptionalAction, default=True,
+                    help="用 U1-Pro 把裁块重绘成编辑级内容卡（默认开；--no-rebuild 保留真实裁块，可再跑 evidence_style 只统一画风）")
     ap.add_argument("--rebuild-model", default=sn_api.IMAGE_MODEL)
+    ap.add_argument("--headline", default="", help="重绘时作为卡片超大标题的原文（必须逐字来自裁块）")
     a = ap.parse_args()
 
     if not a.video.exists():
@@ -275,7 +276,7 @@ def main():
         evidence = raw_evidence
         rebuilt = False
         if a.rebuild:
-            rebuilt = rebuild_board(raw_evidence, a.aspect, header, out / f"evidence_{a.aspect}.png", a.rebuild_model)
+            rebuilt = rebuild_board(raw_evidence, a.aspect, header, out / f"evidence_{a.aspect}.png", a.rebuild_model, a.headline)
             if rebuilt:
                 evidence = out / f"evidence_{a.aspect}.png"
 
