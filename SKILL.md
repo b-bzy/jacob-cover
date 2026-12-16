@@ -347,3 +347,33 @@ python3 tools/preflight.py record --style ink \
 
 `tools/build_new_style.py` 一次建齐：`bg-4x3/3x4/16x9.png`、`portrait.png`（原照片转该画风 + 本地白底抠像）、`font.ttf`、`style.json`、`sample.png`。
 新增风格三步：改 `PACKS` 的 prompt → 跑脚本 → `--style` 写包名。
+
+### 用参考照片出场景底图（推荐）
+
+写 prompt 生成"某某场景"容易跑偏；给一张真实风景照做图生图，构图、光影、树形都能守住，只换画风。
+
+```bash
+# 单张
+python3 tools/ref_style_scenes.py --ref "_公共/素材库/风景参考/01_托斯卡纳柏树环山路.webp" \
+    --style ghibli --name 托斯卡纳柏树环山路
+# 一个目录里的全部（三画幅）
+python3 tools/ref_style_scenes.py --ref-dir "_公共/素材库/风景参考" --style ghibli
+```
+
+- 产出 `styles/<风格>/scenes/<name>/bg-{4x3,3x4,16x9}.png`，并登记进 `scenes.json`
+- prompt 里写死三件事：保留原照片构图与光线；转成该风格的手绘画风（无照片感/无焦外）；留出标题区与右下落脚地
+- 自动去掉人物、车辆、招牌、水印、UI、建筑上的字
+
+已接入的参考景（`_公共/素材库/风景参考/`）：
+
+| name | 参考 | 适合气质 |
+| --- | --- | --- |
+| 托斯卡纳柏树环山路 | 01 | 远方、路径、开阔 |
+| 秋雾山谷 | 02 | 清晨、开始、柔 |
+| 高山公路与旅馆 | 03 | 转折、孤绝、险 |
+| 秋树隧道 | 04 | 深秋、回望、沉 |
+| 柏树笔直公路 | 05 | 直线、执行、目标 |
+| 多洛米蒂与木屋 | 06 | 稳、山、家 |
+
+> 左上被树冠压住时（如「秋树隧道」），靠眉标小底片（`board.header` 自动垫半透明圆角片）保证可读；**不要**整幅加纱，会把画面压灰。
+> 确需整幅柔化时才用 `config.veil={"color":"#FBF6EA","alpha":70}`。

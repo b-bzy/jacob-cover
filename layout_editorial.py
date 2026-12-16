@@ -77,11 +77,13 @@ def background(style_dir, scene, aspect, W, H):
 
 
 
-def title_veil(canvas, style_dir, g, th):
+def title_veil(canvas, style_dir, g, th, cfg=None):
     """标题区垫一层极淡的暖白纱：梵高/工笔这类背景很密，不垫字会糊。"""
     W, H = canvas.size
-    veil = (json.loads((style_dir / "style.json").read_text(encoding="utf-8")).get("theme") or {}
-            ).get("veil") if (style_dir / "style.json").exists() else None
+    veil = ((cfg or {}).get("veil") if isinstance((cfg or {}).get("veil"), dict) else None)
+    if veil is None:
+        veil = (json.loads((style_dir / "style.json").read_text(encoding="utf-8")).get("theme") or {}
+                ).get("veil") if (style_dir / "style.json").exists() else None
     if not isinstance(veil, dict):
         return
     col = rgb(veil.get("color", "#FBF6EA")) if isinstance(veil, dict) else rgb("#FBF6EA")
@@ -108,6 +110,15 @@ def draw_title(canvas, cfg, aspect, style_dir, g, font_path, th):
     head = (cfg.get("board") or {}).get("header") or ""
     if head:
         f_head = fit_font(font_path, head, maxw, H * 0.028, d)
+        tw = int(d.textlength(head, font=f_head))
+        # 眉标垫一小块半透明底片：背景密也能读，不把整张画压灰
+        chip = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        cd = ImageDraw.Draw(chip)
+        pdx, pdy = int(f_head.size * 0.42), int(f_head.size * 0.22)
+        cd.rounded_rectangle([x - pdx, y - pdy, x + tw + pdx, y + f_head.size + pdy],
+                             radius=int(f_head.size * 0.45),
+                             fill=rgb(th["card"], 205))
+        canvas.alpha_composite(chip.filter(ImageFilter.GaussianBlur(1)))
         d.text((x, y), head, font=f_head, fill=rgb(th["ink2"]))
         y += int(f_head.size * 1.9)
 
@@ -273,7 +284,7 @@ def render_editorial(cfg, aspect):
 
     canvas = background(style_dir, cfg.get("scene"), aspect, W, H)
     if str(cfg.get("veil", "auto")).lower() != "off":
-        title_veil(canvas, style_dir, g, th)
+        title_veil(canvas, style_dir, g, th, cfg)
     draw_title(canvas, cfg, aspect, style_dir, g, font_path, th)
 
     # 人像左缘（用于给卡片内容让位）

@@ -112,6 +112,72 @@
         "16x9"
       ],
       "last_used": null
+    },
+    "托斯卡纳柏树环山路": {
+      "name": "托斯卡纳柏树环山路",
+      "mood": "参考照片重绘",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "source": "01_托斯卡纳柏树环山路.webp",
+      "last_used": null
+    },
+    "秋雾山谷": {
+      "name": "秋雾山谷",
+      "mood": "参考照片重绘",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "source": "02_秋雾山谷.webp",
+      "last_used": null
+    },
+    "高山公路与旅馆": {
+      "name": "高山公路与旅馆",
+      "mood": "参考照片重绘",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "source": "03_高山公路与旅馆.webp",
+      "last_used": null
+    },
+    "秋树隧道": {
+      "name": "秋树隧道",
+      "mood": "参考照片重绘",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "source": "04_秋树隧道.webp",
+      "last_used": null
+    },
+    "柏树笔直公路": {
+      "name": "柏树笔直公路",
+      "mood": "参考照片重绘",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "source": "05_柏树笔直公路.webp",
+      "last_used": null
+    },
+    "多洛米蒂与木屋": {
+      "name": "多洛米蒂与木屋",
+      "mood": "参考照片重绘",
+      "aspects": [
+        "4x3",
+        "3x4",
+        "16x9"
+      ],
+      "source": "06_多洛米蒂与木屋.webp",
+      "last_used": null
     }
   },
   "rule": "一条视频一场景，看气质；不与上一条重复；用后记 last_used",
