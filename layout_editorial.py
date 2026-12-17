@@ -198,14 +198,8 @@ def draw_ring(card, board, box, font_path, th, icons=None):
         col = PALETTE[i % len(PALETTE)]
         d.ellipse([nx - rr, ny - rr, nx + rr, ny + rr], fill=(255, 255, 255, 255),
                   outline=rgb(col), width=max(3, int(rr * 0.22)))
-        if avail:
-            ip = _icon_path(avail[i % len(avail)])
-            ic = Image.open(ip).convert("RGBA")
-            isz = int(rr * 1.15)
-            ic = ic.resize((isz, isz), Image.LANCZOS)
-            card.alpha_composite(ic, (nx - isz // 2, ny - isz // 2))
-        else:
-            d.text((nx, ny), str(i + 1), font=f_num, fill=rgb(col), anchor="mm")
+        # 节点里只放编号：工具图标语义只对主产品成立，硬塞进流程节点会错位
+        d.text((nx, ny), str(i + 1), font=f_num, fill=rgb(col), anchor="mm")
         lx = int(cx + (r + rr * 2.0) * math.cos(ang))
         ly = int(cy + (r + rr * 2.0) * math.sin(ang))
         d.text((lx, ly), str(label), font=f_lab, fill=rgb(th["ink"]), anchor="mm")

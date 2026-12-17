@@ -59,6 +59,10 @@ def pick(texts, limit=2):
                 break
         if len(hits) >= limit:
             break
+    if not hits:
+        for filename, why in (("chatcut.png", "内容生产"), ("dsh.png", "工作台")):
+            if find(filename) and len(hits) < limit:
+                hits.append((filename, why))
     return hits
 
 
