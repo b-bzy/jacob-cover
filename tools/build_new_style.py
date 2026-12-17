@@ -3,7 +3,7 @@
 
 用法：
   python3 tools/build_new_style.py --name vangogh
-  python3 tools/build_new_style.py --name guohua --portrait-only
+  python3 tools/build_new_style.py --name gallery --portrait-only
 
 产出目录结构与 styles/ghibli 完全一致：
   styles/<name>/bg-4x3.png  bg-3x4.png  bg-16x9.png
@@ -50,28 +50,28 @@ PACKS = {
                            "swirling directional strokes, bold dark outlines, saturated cobalt/viridian/ochre "
                            "palette, plain pure white background, no scenery, no text.",
     },
-    "guohua": {
-        "name": "国画 · 青绿水墨",
-        "positioning": "淡墨晕染、气韵生动，兼工笔设色；宣纸底色，安静有文化底色",
-        "best_for": ["方法", "复盘", "判断", "成长"],
+    "gallery": {
+        "name": "明亮画廊 · 杂志浅底",
+        "positioning": "对齐 oil-cover 的封面底色：暖瓷白纸感 + 极细微网格 + 低饱和亮色水彩雾气；通透明亮不灰暗",
+        "best_for": ["评测", "工具", "方法", "产品"],
         "prompt": {
-            "lineage": "Chinese ink-wash landscape painting (水墨山水 / 青绿淡彩)",
-            "light_color": "soft diffused daylight, rice paper #F5EFE4, ink grey-brown #4A4238, "
-                           "mineral azurite #5E8BA8, malachite #6E8F6B, pale ochre #C0A67A",
-            "material": "visible rice-paper fiber, ink diffusion halos, thin 1-2px brush contour along "
-                        "each ridge, pale mineral colour washes, everything low contrast",
-            "composition": "upper-left and left half MUST stay empty pale paper for the title; "
-                           "lower third a riverbank with ink-washed rocks on the RIGHT edge as a standing "
-                           "ground; distant layered mountain ridges in the upper right",
-            "negatives": "no people, no text, no watermark, no photo realism, no saturated neon, "
-                         "no hard black shadow mass behind the title zone",
+            "lineage": "bright airy fine-art gallery editorial background, light paper surface with soft abstract watercolor mist",
+            "light_color": "soft diffused daylight; base warm porcelain white #FAF8F5 with cream #F6F1E7, "
+                           "one pale mist-celadon #DAE8E2 wash and one pale warm sand #F4E4CE wash, all airy and bright",
+            "material": "subtle tactile gallery paper grain, an ultra-fine architectural micro-grid barely visible, "
+                        "delicate soft-edged watercolor mist washes with no hard borders",
+            "composition": "upper-left half stays almost plain pale for a two-line black title; "
+                           "a gentle pale warm-sand wash blooms along the bottom and the RIGHT edge as a soft standing "
+                           "ground for a composited figure; mist washes cover 30-45% of the canvas, edges only",
+            "negatives": "no dark tones, no gray murk, no heavy shadows, no people, no text, no watermark, "
+                         "no photographic realism, no saturated neon, no dark mass behind the title zone",
         },
-        "portrait_prompt": "Repaint this photo as a Chinese ink-wash 淡彩 portrait of the same person: short "
-                           "black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, "
-                           "right hand in a peace sign, upper body facing the camera, thin ink contour lines with "
-                           "brush-width variation, very pale diluted pigment (pale ochre skin, indigo denim), "
-                           "soft watercolor bleeding, rice-paper texture, low saturation, plain pure white "
-                           "background, no scenery, no text.",
+        "portrait_prompt": "Repaint this photo as a bright clean watercolor illustration portrait of the same person: "
+                           "short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, "
+                           "right hand in a peace sign, upper body facing the camera. Light airy pastel palette on a "
+                           "warm cream ground, soft watercolor edges, visible paper grain, thin ink contour only where "
+                           "it helps, BRIGHT and fresh — no dark gray tones, no photographic skin texture, no heavy "
+                           "shadows. Plain pure white background, no scenery, no text.",
     },
 }
 
@@ -219,10 +219,10 @@ def make_meta(name, pack):
     doc = {"name": pack["name"], "positioning": pack["positioning"], "best_for": pack["best_for"],
            "font": "楷体（霞鹜文楷 Medium）", "prompt": pack["prompt"],
            "portrait": {"method": "原照片图生图转该风格 + rembg 抠像", "prompt": pack["portrait_prompt"]},
-           "theme": {"ink": "#201C18" if name == "guohua" else "#1A1712",
+           "theme": {"ink": "#1A1712",
                      "ink2": "#5A5248",
                      "cream": "#F3EDDF",
-                     "accent": "#6E8F6B" if name == "guohua" else "#C9873A",
+                     "accent": "#6E9E8B",
                      "board_fill": "#FBF6EA",
                      "board_line": "#DDD2BC",
                      "board_head": "#F4ECDA",

@@ -2,7 +2,7 @@
 """人像打磨：白底抠像（只留最大连通块，去掉碎白斑）+ 锐化 + 提对比，修"水墨人像发虚"。
 
 用法：
-  python3 tools/portrait_polish.py --in styles/guohua/_portrait_raw.png --out styles/guohua/portrait.png
+  python3 tools/portrait_polish.py --in styles/<风格>/_portrait_raw.png --out styles/<风格>/portrait.png
   python3 tools/portrait_polish.py --in x.png --out y.png --wash-color "#F6EFE2" --wash 0.18
 """
 import argparse

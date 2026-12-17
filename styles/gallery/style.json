@@ -1,0 +1,41 @@
+{
+  "name": "明亮画廊 · 杂志浅底",
+  "positioning": "对齐 oil-cover 的封面底色：暖瓷白纸感 + 极细微网格 + 低饱和亮色水彩雾气；通透明亮不灰暗",
+  "best_for": [
+    "评测",
+    "工具",
+    "方法",
+    "产品"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "bright airy fine-art gallery editorial background, light paper surface with soft abstract watercolor mist",
+    "light_color": "soft diffused daylight; base warm porcelain white #FAF8F5 with cream #F6F1E7, one pale mist-celadon #DAE8E2 wash and one pale warm sand #F4E4CE wash, all airy and bright",
+    "material": "subtle tactile gallery paper grain, an ultra-fine architectural micro-grid barely visible, delicate soft-edged watercolor mist washes with no hard borders",
+    "composition": "upper-left half stays almost plain pale for a two-line black title; a gentle pale warm-sand wash blooms along the bottom and the RIGHT edge as a soft standing ground for a composited figure; mist washes cover 30-45% of the canvas, edges only",
+    "negatives": "no dark tones, no gray murk, no heavy shadows, no people, no text, no watermark, no photographic realism, no saturated neon, no dark mass behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + rembg 抠像",
+    "prompt": "Repaint this photo as a bright clean watercolor illustration portrait of the same person: short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand in a peace sign, upper body facing the camera. Light airy pastel palette on a warm cream ground, soft watercolor edges, visible paper grain, thin ink contour only where it helps, BRIGHT and fresh — no dark gray tones, no photographic skin texture, no heavy shadows. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#1A1712",
+    "ink2": "#5A5248",
+    "cream": "#F3EDDF",
+    "accent": "#6E9E8B",
+    "board_fill": "#FBF6EA",
+    "board_line": "#DDD2BC",
+    "board_head": "#F4ECDA",
+    "board_text": "#4A4238",
+    "board_num": "#8E7A5C",
+    "board_sub": "#6E6455",
+    "board_rowline": "#DED2BA",
+    "board_dots": [
+      "#C9BCA4",
+      "#C9BCA4",
+      "#C9BCA4"
+    ],
+    "veil": null
+  }
+}

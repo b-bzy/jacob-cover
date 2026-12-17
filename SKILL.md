@@ -343,7 +343,7 @@ python3 tools/preflight.py record --style ink \
 | `ghibli` | 宫崎骏 · 水彩田园 | 原有 10 场景 + `sea-island-v2` |
 | `ink` | 国风水墨淡彩 | 4 场景 |
 | `vangogh` | 梵高 · 厚涂油画 | `tools/build_new_style.py --name vangogh` |
-| `guohua` | 国画 · 青绿水墨 | `tools/build_new_style.py --name guohua` |
+| `gallery` | 明亮画廊 · 杂志浅底（对齐 oil-cover：暖瓷白 + 淡彩雾气，亮色不灰暗） | `tools/build_new_style.py --name gallery` |
 
 `tools/build_new_style.py` 一次建齐：`bg-4x3/3x4/16x9.png`、`portrait.png`（原照片转该画风 + 本地白底抠像）、`font.ttf`、`style.json`、`sample.png`。
 新增风格三步：改 `PACKS` 的 prompt → 跑脚本 → `--style` 写包名。
