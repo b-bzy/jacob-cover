@@ -490,8 +490,10 @@ def main():
         cfg["style"] = random.choice(packs) if packs else "ghibli"
         print(f"  [style] random -> {cfg['style']}")
     editorial = str(cfg.get("layout", "")).lower() == "editorial"
+    board_icons = []
     if editorial:
         import layout_editorial
+        board_icons = layout_editorial.auto_icons_for(cfg)
     for aspect in cfg.get("aspects", ["4x3", "3x4", "16x9"]):
         img = (layout_editorial.render_editorial(cfg, aspect) if editorial
                else build(cfg, aspect))
@@ -500,7 +502,7 @@ def main():
         out = out_dir / f"正式封面_{aspect}.png"
         img.save(out)
         print(f"  [{aspect}] saved {out} {img.size}")
-        all_ok &= (layout_editorial.verify_editorial(img, aspect, cfg) if editorial
+        all_ok &= (layout_editorial.verify_editorial(img, aspect, cfg, icons=board_icons) if editorial
                    else verify(img, aspect, cfg))
     print("ALL PASS" if all_ok else "HAS FAILURES")
 

@@ -140,8 +140,98 @@ def draw_title(canvas, cfg, aspect, style_dir, g, font_path, th):
     return end
 
 
-def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None):
-    """白卡：眉标 + 细线 + hero + 内容行/流程。返回 RGBA 卡。"""
+
+PALETTE = ["#6E8F86", "#C9A56A", "#8A9BB0", "#B58B6E", "#7E9A6B", "#A87C93"]
+
+
+def _icon_path(name):
+    for d in (SKILL / "icons", SKILL / "brand-logos"):
+        p = d / name
+        if p.exists():
+            return p
+    return None
+
+
+def draw_icons(card, names, th, pad):
+    valid = [n for n in (names or []) if _icon_path(n)]
+    if not valid:
+        return
+    W, H = card.size
+    isz = int(H * 0.16)
+    x = W - pad - isz
+    y = pad
+    for name in valid[:2]:
+        img = Image.open(_icon_path(name)).convert("RGBA").resize((isz, isz), Image.LANCZOS)
+        sh = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        a = img.split()[3].point(lambda v: int(v * 0.35))
+        col = Image.new("RGBA", img.size, (60, 50, 40, 255)); col.putalpha(a)
+        sh.paste(col, (x + int(isz * 0.05), y + int(isz * 0.10)), col)
+        card.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(isz * 0.10))))
+        card.alpha_composite(img, (x, y))
+        x -= isz + int(isz * 0.18)
+
+
+def draw_ring(card, board, box, font_path, th, icons=None):
+    """环形图：着色圆环带 + 节点圆（内含图标）+ 外侧标签 + 弧上箭头 + 中心徽标。"""
+    x0, y0, w, h = box
+    nodes = list(board.get("ring") or [])[:6]
+    if len(nodes) < 3:
+        return
+    d = ImageDraw.Draw(card)
+    cx, cy = x0 + w // 2, y0 + h // 2 + int(h * 0.03)
+    r = int(min(w, h) * 0.34)
+    n = len(nodes)
+    band = int(r * 0.16)
+    for i in range(n):
+        a0 = -90 + i * 360 / n
+        d.arc([cx - r, cy - r, cx + r, cy + r], a0 + 3, a0 + 360 / n - 3,
+              fill=rgb(PALETTE[i % len(PALETTE)], 150), width=band)
+
+    f_lab = ImageFont.truetype(str(font_path), max(13, int(h * 0.108)))
+    f_num = ImageFont.truetype(str(font_path), max(11, int(h * 0.074)))
+    rr = int(min(w, h) * 0.072)
+    avail = [x for x in (icons or []) if _icon_path(x)]
+
+    for i, label in enumerate(nodes):
+        ang = -math.pi / 2 + i * (2 * math.pi / n)
+        nx, ny = int(cx + r * math.cos(ang)), int(cy + r * math.sin(ang))
+        col = PALETTE[i % len(PALETTE)]
+        d.ellipse([nx - rr, ny - rr, nx + rr, ny + rr], fill=(255, 255, 255, 255),
+                  outline=rgb(col), width=max(3, int(rr * 0.22)))
+        if avail:
+            ip = _icon_path(avail[i % len(avail)])
+            ic = Image.open(ip).convert("RGBA")
+            isz = int(rr * 1.15)
+            ic = ic.resize((isz, isz), Image.LANCZOS)
+            card.alpha_composite(ic, (nx - isz // 2, ny - isz // 2))
+        else:
+            d.text((nx, ny), str(i + 1), font=f_num, fill=rgb(col), anchor="mm")
+        lx = int(cx + (r + rr * 2.0) * math.cos(ang))
+        ly = int(cy + (r + rr * 2.0) * math.sin(ang))
+        d.text((lx, ly), str(label), font=f_lab, fill=rgb(th["ink"]), anchor="mm")
+        d.line([(lx - int(f_lab.size * 0.6), ly + int(f_lab.size * 0.72)),
+                (lx + int(f_lab.size * 0.6), ly + int(f_lab.size * 0.72))],
+               fill=rgb(col, 210), width=max(3, int(f_lab.size * 0.13)))
+
+    for i in range(n):
+        mid = -math.pi / 2 + (i + 0.5) * (2 * math.pi / n)
+        ax, ay = int(cx + r * math.cos(mid)), int(cy + r * math.sin(mid))
+        size = int(rr * 0.5)
+        tx, ty = -math.sin(mid), math.cos(mid)
+        d.polygon([(ax + int(tx * size), ay + int(ty * size)),
+                   (ax - int(ty * size * 0.75), ay + int(tx * size * 0.75)),
+                   (ax + int(ty * size * 0.75), ay - int(tx * size * 0.75))],
+                  fill=rgb(th["ink"], 190))
+
+    hub = int(rr * 0.92)
+    d.ellipse([cx - hub, cy - hub, cx + hub, cy + hub], fill=rgb(th["card"], 255),
+              outline=rgb(th["accent"], 180), width=max(2, int(hub * 0.06)))
+    f_hub = ImageFont.truetype(str(font_path), max(10, int(hub * 0.5)))
+    d.text((cx, cy), f"{n} 步", font=f_hub, fill=rgb(th["accent"]), anchor="mm")
+
+
+def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None, icons=None):
+    """白卡：眉标 + 细线 + hero + 流程 / 环形 / 五行。返回 RGBA 卡。"""
     W, H = SIZES[aspect]
     cw = int(W * g["card_w"]); ch = int(H * g["card_h"])
     card = Image.new("RGBA", (cw, ch), rgb(th["card"]))
@@ -167,14 +257,13 @@ def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None):
 
     flow = board.get("flow") or []
     if flow:
-        # 让人像左侧留出安全区：流程文字只排在它左边
         max_w = int(flow_max_w) if flow_max_w else cw - pad * 2
 
         def flow_w(fs):
             probe = ImageFont.truetype(str(font_path), max(8, int(fs)))
             tw = sum(d.textlength(w, font=probe) for w in flow)
-            gaps = len(flow) - 1
-            return tw + gaps * (probe.size * 1.35 + probe.size * 0.30)
+            gap = len(flow) - 1
+            return tw + gap * (probe.size * 1.35 + probe.size * 0.30)
 
         size = int(ch * 0.115)
         while size > 10 and flow_w(size) > max_w:
@@ -197,8 +286,14 @@ def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None):
                 fx += aw + int(f_flow.size * 0.30)
         y += int(f_flow.size * 1.6)
 
+    ring = board.get("ring") or []
+    if ring:
+        draw_ring(card, board, (pad, y - int(ch * 0.02), cw - pad * 2, ch - y - int(ch * 0.06)),
+                  font_path, th, icons)
+        y = ch - int(ch * 0.05)
+
     rows = board.get("rows") or []
-    if rows and not flow:
+    if rows and not flow and not ring:
         n = len(rows)
         avail = ch - y - int(ch * 0.08)
         rh = avail // max(1, n)
@@ -223,7 +318,8 @@ def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None):
                 d.line([(pad, ry + rh - int(rh * 0.10)), (cw - pad, ry + rh - int(rh * 0.10))],
                        fill=rgb(th["rule"], 150), width=max(1, int(ch * 0.0025)))
 
-    # 圆角 + 细微内描边
+    draw_icons(card, icons or board.get("icons") or cfg.get("icons"), th, pad)
+
     mask = Image.new("L", (cw, ch), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=int(cw * 0.022), fill=255)
     card.putalpha(mask)
@@ -234,10 +330,8 @@ def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None):
 
 
 def place_card(canvas, card, aspect, g):
-    """轻微倾斜 + 柔和投影，放到中下方。"""
     W, H = canvas.size
-    rot = g["card_rot"]
-    r = card.rotate(rot, resample=Image.BICUBIC, expand=True)
+    r = card.rotate(g["card_rot"], resample=Image.BICUBIC, expand=True)
     x = int(W * g["card_x"]) + (r.width - card.width) // 2
     y = int(H * g["card_top"]) + (r.height - card.height) // 2
 
@@ -245,8 +339,8 @@ def place_card(canvas, card, aspect, g):
     a = r.split()[3].point(lambda v: int(v * 0.30))
     col = Image.new("RGBA", r.size, (40, 34, 24, 255)); col.putalpha(a)
     sh.paste(col, (x + int(W * 0.006), y + int(H * 0.012)), col)
-    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(W * 0.014)))
-                           .resize(canvas.size))
+    blurred = sh.filter(ImageFilter.GaussianBlur(int(W * 0.014)))
+    canvas.alpha_composite(blurred)
     canvas.alpha_composite(r, (x, y))
     return x, y, r
 
@@ -270,9 +364,23 @@ def place_portrait(canvas, style_dir, aspect, g, cfg):
     a = im.split()[3].point(lambda v: int(v * 0.16))
     col = Image.new("RGBA", im.size, (40, 50, 40, 255)); col.putalpha(a)
     sh.paste(col, (x + int(canvas.size[0] * 0.004), y + int(canvas.size[1] * 0.010)), col)
-    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(int(canvas.size[0] * 0.020)))
-                           .resize(canvas.size))
+    blurred = sh.filter(ImageFilter.GaussianBlur(int(canvas.size[0] * 0.020)))
+    canvas.alpha_composite(blurred)
     canvas.alpha_composite(im, (x, y))
+
+
+def auto_icons_for(cfg):
+    board = cfg.get("board") or {}
+    if board.get("icons"):
+        return list(board.get("icons"))[:2]
+    try:
+        import auto_icons
+        t = cfg.get("title") or ["", ""]
+        texts = [t[0], t[-1], board.get("header", ""), board.get("hero", "")] + list(board.get("ring") or [])
+        return [h[0] for h in auto_icons.pick(texts, 2)]
+    except Exception as e:
+        print(f"  [warn] 自动挑图标失败：{e}")
+        return []
 
 
 def render_editorial(cfg, aspect):
@@ -301,17 +409,24 @@ def render_editorial(cfg, aspect):
     pad_card = int(W * g["card_w"] * 0.070)
     flow_max = ((portrait_left - int(W * g["card_x"]) - pad_card - int(W * 0.012))
                 if portrait_left else None)
-    card = make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=flow_max)
+    board_icons = auto_icons_for(cfg)
+    if not board_icons:
+        raise SystemExit("白板必须有至少 1 个图标（icons/ 或 brand-logos/），一个都没匹配到")
+    card = make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=flow_max,
+                     icons=board_icons)
     place_card(canvas, card, aspect, g)
     place_portrait(canvas, style_dir, aspect, g, cfg)
     return canvas.convert("RGB")
 
 
-def verify_editorial(img, aspect, cfg):
+def verify_editorial(img, aspect, cfg, icons=None):
     """几何自检：卡片不出画布、人像不越左/上边。"""
     W, H = img.size
     g = GEO[aspect]
     card_right = (g["card_x"] + g["card_w"]) * W * 1.04
-    ok = card_right <= W + 4 and g["card_top"] + g["card_h"] <= 1.02
+    has_icon = bool(icons) if icons is not None else True
+    ok = card_right <= W + 4 and g["card_top"] + g["card_h"] <= 1.02 and has_icon
+    if not has_icon:
+        print(f"  [{aspect}] FAIL: 白板没有图标")
     print(f"  [{aspect}] 卡片右缘 ≈{int(card_right)}/{W}  ->  {'PASS' if ok else 'FAIL'}")
     return ok

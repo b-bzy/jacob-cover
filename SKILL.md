@@ -377,3 +377,28 @@ python3 tools/ref_style_scenes.py --ref-dir "_公共/素材库/风景参考" --s
 
 > 左上被树冠压住时（如「秋树隧道」），靠眉标小底片（`board.header` 自动垫半透明圆角片）保证可读；**不要**整幅加纱，会把画面压灰。
 > 确需整幅柔化时才用 `config.veil={"color":"#FBF6EA","alpha":70}`。
+
+### editorial 白板的三条硬规矩（强制）
+
+1. **必须有图标**：`board.icons` 或自动匹配（`tools/auto_icons.py`）；一个都匹配不到 → `layout.py` 直接报错，不许交空白板。
+   自动顺序：标题/眉标/hero/环形节点 → `icons/` 与 `brand-logos/` 关键词表；兜底 `chatcut.png` + `dsh.png`。
+2. **流程不能是单线程**：步骤 ≥4 时用 `board.ring`（环形图），不要 `flow` 直线箭头。
+   ```json
+   "board": {"type":"card","header":"OPC 内容工作流","hero":"先梳理流程",
+             "ring":["选题","脚本","拍摄","剪辑","复盘"]}
+   ```
+   环形图自带：分段着色圆环带 + 白底彩边节点（节点内嵌图标）+ 外侧标签色条 + 弧上箭头 + 中心「N 步」徽标。
+3. **人像不许发虚**：换风格或重生成人像后跑一次
+   ```bash
+   python3 tools/portrait_polish.py --in styles/<风格>/_portrait_raw.png        --out styles/<风格>/portrait.png --contrast 1.22 --sharp 170
+   ```
+   白底泛洪抠像（只留最大连通块，去碎白斑）+ 轻内缩羽化 + 锐化提对比。国画这类墨色淡的风格必须跑。
+
+### 白板丰富度自检
+
+| 检查 | 不合格的表现 |
+| --- | --- |
+| 有没有 1–2 个图标 | 只有文字和一条线 |
+| 流程是不是环形/分叉 | 一条直线箭头到底 |
+| 节点有没有配色与编号 | 全灰、等宽、无层次 |
+| 人像边缘是否清晰 | 发虚、白边、像贴纸 |
