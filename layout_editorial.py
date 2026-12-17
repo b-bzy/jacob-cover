@@ -11,6 +11,7 @@
 """
 import json
 import math
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -273,10 +274,32 @@ def draw_funnel(card, board, box, font_path, th):
         d.text((cx, ly + int(h * 0.05)), leak, font=f_leak, fill=rgb(th["ink"]), anchor="ma")
 
 
-def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None, icons=None):
-    """白卡：眉标 + 细线 + hero + 流程 / 环形 / 五行。返回 RGBA 卡。"""
+def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None, icons=None, flat=False):
+    """白卡：眉标 + 细线 + hero + 流程 / 环形 / 五行。返回 RGBA 卡。
+
+    若 cfg.board.card_image[aspect] 指向一张 U1 生成的内容卡（tools/board_u1.py 产出），
+    则直接使用这张图作卡面，图标与圆角/描边仍由代码叠加。"""
     W, H = SIZES[aspect]
     cw = int(W * g["card_w"]); ch = int(H * g["card_h"])
+    board = cfg.get("board") or {}
+    ci = board.get("card_image")
+    if isinstance(ci, dict):
+        ci = ci.get(aspect)
+    if ci and Path(str(ci)).exists():
+        src = Image.open(str(ci)).convert("RGBA")
+        # 保持比例裁切到卡尺寸
+        k = max(cw / src.width, ch / src.height)
+        src = src.resize((max(1, int(src.width * k)), max(1, int(src.height * k))), Image.LANCZOS)
+        left = (src.width - cw) // 2; top = (src.height - ch) // 2
+        card = src.crop((left, top, left + cw, top + ch)).copy()
+        draw_icons(card, icons or board.get("icons") or cfg.get("icons"), th, int(cw * 0.070))
+        mask = Image.new("L", (cw, ch), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=int(cw * 0.022), fill=255)
+        card.putalpha(mask)
+        d2 = ImageDraw.Draw(card)
+        d2.rounded_rectangle([0, 0, cw - 1, ch - 1], radius=int(cw * 0.022),
+                             outline=rgb(th["rule"], 120), width=max(2, int(cw * 0.0028)))
+        return card
     card = Image.new("RGBA", (cw, ch), rgb(th["card"]))
     d = ImageDraw.Draw(card)
     board = cfg.get("board") or {}
@@ -367,6 +390,8 @@ def make_card(cfg, aspect, g, style_dir, font_path, th, flow_max_w=None, icons=N
                        fill=rgb(th["rule"], 150), width=max(1, int(ch * 0.0025)))
 
     draw_icons(card, icons or board.get("icons") or cfg.get("icons"), th, pad)
+    if flat:
+        return card
 
     mask = Image.new("L", (cw, ch), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=int(cw * 0.022), fill=255)

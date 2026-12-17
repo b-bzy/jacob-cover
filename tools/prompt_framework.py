@@ -187,3 +187,43 @@ def tighten_prompt(header: str = "") -> str:
             "The box must include the whole card (its border, title and every row) and exclude background "
             "slide text, arrows, sidebars, webcam bubbles, subtitles and other blocks. "
             "If there is no single clean card, return the whole image (0,0,1,1). Return JSON only.")
+
+
+def editorial_card_prompt(aspect: str, header: str = "", hero: str = "",
+                          steps: list[str] | None = None, shape: str = "flow") -> str:
+    """U1 重绘白板卡（editorial 版式的中间那张卡）—— 借用 oil-cover 最出彩的几条：
+    画廊纸感 + 微网格 + 淡彩雾气、纯炭黑标题 + ONE Editorial Marker Wash、手绘笔刷下划线、
+    大号 chip 步骤 + 手绘箭头；输入是代码画的草稿卡（文字 100% 正确），只做重绘升级。"""
+    sizes = {"4x3": ("exact 1.8:1 wide card", "1152x640"),
+             "3x4": ("exact 1.38:1 wide card", "1152x832"),
+             "16x9": ("exact 1.66:1 wide card", "1280x768")}
+    ratio, _px = sizes[aspect]
+    n = len(steps or [])
+    shape_hint = {
+        "flow": "Arrange the step chips as ONE horizontal sequence across the card with hand-drawn arrows between them.",
+        "ring": "Arrange the step chips on a CLOSED CIRCULAR loop (a ring of nodes) with a thin hand-drawn circle path behind them; arrows run clockwise; keep the center calm.",
+        "funnel": "Arrange the steps as a FUNNEL: stacked bands narrowing downward, alternating pastel tints, with a small hand-drawn leak arrow at the bottom.",
+        "rows": "Arrange the supporting items as clean wide rows with thin hairline dividers.",
+    }.get(shape, "Arrange the step chips as one horizontal sequence across the card.")
+    hero_txt = f' The hero text in Image 1 is "{hero}" — keep it VERBATIM.' if hero else ""
+    head_txt = f' The eyebrow text is "{header}" — keep it VERBATIM.' if header else ""
+    return "\n".join([
+        "Use case: redraw the cover whiteboard card as a premium editorial 'Key-Insight / Metric Highlight Card' — the single most designed object on the whole cover.",
+        "Input: Image 1 is our current card draft — correct Chinese wording and correct reading order. It is the ONLY source of truth for TEXT. Redraw it; do NOT translate, reword, add or drop anything; do NOT invent numbers, labels, icons or logos. Keep EVERY Chinese character verbatim (eyebrow, hero, every step label).",
+        f"Canvas: {ratio}, edge-to-edge. No outer border, no page margin, no drop shadow, no scene background (our layout code adds rounded corners, tilt and shadow later). No browser chrome, no device frame.",
+        "THE DESIGN MUST FEEL MADE BY A TOP EDITORIAL ART DIRECTOR — never a plain text box:",
+        " 1) Base: fine-art gallery warm off-white #FFFCF6 with subtle tactile paper grain and an ultra-fine architectural micro-grid (about 4% opacity). Add 1-2 airy, non-figurative abstract watercolor / pigment mist washes in low-saturation pastel hues — soft mist-celadon #DAE8E2 and pale warm sand #F4E4CE — blooming gently along ONE edge (right or bottom), 25%-35% of the card. STRICTLY abstract colour-field mist: ZERO landscape, ZERO trees/hills/clouds, ZERO SaaS radial gradient orbs, ZERO dark vignette.",
+        f" 2) Eyebrow line (top-left, the text currently at the top): small — about 0.28x the hero size — letter-spaced, 100% pure deep charcoal #111827; immediately below it a thin hairline rule spanning ~85% of the card width.{head_txt}",
+        " 3) ONE hero heading, the single biggest element on the card: heavy high-contrast Chinese editorial display serif (Source Han Serif Heavy / bold Song) or massive heavy modern geometric sans; 100% pure deep charcoal / obsidian ink #111827; tight leading; about 26%-36% of the card height. Apply ONE restrained focal highlight to at most ONE key word or number using ONLY Editorial Marker Wash: a soft feathered, low-saturation, semi-transparent hand-brushed pastel wash BEHIND the pure #111827 glyphs — STRICTLY no colored headline text, no solid opaque rectangle, no pill capsule, no bordered box/button around text, no fluorescent yellow. Add ONE thin hand-painted brush underline under the hero in a low-saturation harmonious color echoing the mist palette (never default oversaturated blue).",
+        f" 4) Supporting steps ({n} items; each about 0.5x the hero size — large and crisp, never tiny body text): turn them into hand-crafted step chips — rounded rectangles with a soft pastel tinted fill (alternating soft celadon / warm sand / pale slate), a small solid muted-accent circle at the left holding the step number in white, chart label in 100% pure #111827; link the chips with slightly imperfect hand-drawn thin arrows. {shape_hint}",
+        " 5) Optional restrained paper accent: a small pale coloured tape strip, or 2-3 tiny hand-drawn doodle marks (dots / a short curved line) as a tasteful finishing touch — at most 3 accent marks in total, never competing with the text.",
+        "Typography rule: EVERY glyph in deep charcoal #111827; no text smaller than 4.5% of the card height; one left-aligned grid; no more than 3 type sizes; the hero must dominate at phone-thumbnail size." + hero_txt,
+        "Text fidelity: keep EVERY Chinese string from Image 1 exactly — same characters, same punctuation, same order, same numbers. Zero typos, zero broken/half-cut glyphs, zero extra words. If a character cannot be rendered crisply, simplify the surrounding decor, never the text.",
+        "Reserved corner: keep the top-right corner (right ~18% width x top ~22% height) calm and empty — our code composites two small real app icons there. Do NOT draw any logo, icon, avatar, emoji or fake app symbol anywhere.",
+        "FORBIDDEN: people/faces/hands/photos; watermark/signature; URLs, domain text, prices, currency; green checkmarks; fake macOS checklist windows; walls of small prose; 3D render, glassmorphism, neon, gradient orbs; outer border, browser chrome, nested window frames; four or more competing text sizes; colored headline text.",
+        "Avoid: dark background, heavy shadows, drop shadow, tilted card, decorative blobs, generic template look, more than 3 muted accent colours.",
+        "Return exactly one flat editorial content-card image.",
+    ]) + "\n"
+
+
+CARD_U1_SIZES = {"4x3": "1152x640", "3x4": "1152x832", "16x9": "1280x768"}

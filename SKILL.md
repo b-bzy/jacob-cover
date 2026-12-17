@@ -378,7 +378,7 @@ python3 tools/ref_style_scenes.py --ref-dir "_公共/素材库/风景参考" --s
 > 左上被树冠压住时（如「秋树隧道」），靠眉标小底片（`board.header` 自动垫半透明圆角片）保证可读；**不要**整幅加纱，会把画面压灰。
 > 确需整幅柔化时才用 `config.veil={"color":"#FBF6EA","alpha":70}`。
 
-### editorial 白板的三条硬规矩（强制）
+### editorial 白板的四条硬规矩（强制）
 
 1. **必须有图标，且必须相关**：`board.icons` 或自动匹配（`tools/auto_icons.py`）。
    - 平台类内容（小红书/B站/抖音/视频号）用**平台自己的官方图标**（已在 `brand-logos/`：xiaohongshu / bilibili / wechat / tiktok）
@@ -389,7 +389,16 @@ python3 tools/ref_style_scenes.py --ref-dir "_公共/素材库/风景参考" --s
    - 收窄/漏出（钱、流量、转化层层变窄）→ `funnel`（漏斗：收窄梯形 + 泄出口）
    - 真并列清单 → `rows`
    - 批量渲染多条视频时，各视频的形态按各自内容分别定，**不许共用一个模板**
-3. **人像不许发虚**：换风格或重生成人像后跑
+3. **白板卡必须由 U1 重绘，不是代码直接画完就交**（2026-12-18 修掉的 bug：editorial 中间那块一直是 PIL 画的，难怪总差一口气）。
+   ```bash
+   python3 tools/board_u1.py --config <封面config.json> --aspect 3x4
+   ```
+   流程：代码先画草稿卡（文字 100% 正确）→ U1 用 `prompt_framework.editorial_card_prompt` 重绘成
+   编辑级内容卡（画廊纸感 + 微网格 + 淡彩雾气、纯炭黑标题 + 单一 Editorial Marker Wash 高亮、
+   手绘笔刷下划线、彩色 chip 步骤 + 手绘箭头）→ 存 `board_u1_<aspect>.png` 并写回 `board.card_image`。
+   layout 渲染时优先用这张生成卡（图标由代码叠加，保证正确）；U1 失败/无额度时会退回代码卡，
+   **必须如实说明是代码卡不是生图卡**。
+4. **人像不许发虚**：换风格或重生成人像后跑
    ```bash
    python3 tools/portrait_polish.py --in styles/<风格>/_portrait_raw.png \
        --out styles/<风格>/portrait.png --contrast 1.22 --sharp 170
