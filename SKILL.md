@@ -148,7 +148,8 @@ python3 tools/preflight.py record --style ink \
 ## 流程
 
 > 全局链路（四种入口 → 七带流程 → 一到三张出口，含返工回路）：
-> 图 `references/运行框架图.png`，说明与 14 条线路 `references/运行框架.md`。先看图再动手。
+> 图 `references/运行框架图.png`，说明与 14 条线路 `references/运行框架.md`。
+> 每个元素（背景/人像/白板/标题/图标/品牌/字体）各自的产线与落盘：`references/元素生产线.md` + `references/元素生产线.png`。
 
 0. 跑 Ask-gate（见上），拿到视频路径、执行模式（脚本/自主）和人像/后端结论
 1. 读视频字幕或文稿（ChatCut `read_captions`）→ 提炼白板要点
