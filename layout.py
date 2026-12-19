@@ -483,12 +483,22 @@ def main():
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     all_ok = True
-    if str(cfg.get("style", "")).lower() == "random":
-        import random
-        packs = sorted(d.parent.name for d in STYLES.glob("*/style.json")
-                       if (d.parent / "bg-3x4.png").exists() and (d.parent / "portrait.png").exists())
-        cfg["style"] = random.choice(packs) if packs else "ghibli"
-        print(f"  [style] random -> {cfg['style']}")
+    if str(cfg.get("style", "")).lower() in ("random", "auto"):
+        # 不再裸 random.choice：走 pick_style（内容匹配 + 最近去重 + 使用次数均衡）
+        try:
+            sys.path.insert(0, str(SKILL / "tools"))
+            import pick_style
+            tags = cfg.get("style_tags") or []
+            chosen = pick_style.pick(tags=tags, seed=cfg.get("style_seed"),
+                                     record=bool(cfg.get("style_record", True)))[0]
+            cfg["style"] = chosen["pack"]
+            print(f"  [style] auto -> {cfg['style']}（{chosen['name']}）")
+        except Exception as e:
+            import random
+            packs = sorted(d.parent.name for d in STYLES.glob("*/style.json")
+                           if (d.parent / "bg-3x4.png").exists() and (d.parent / "portrait.png").exists())
+            cfg["style"] = random.choice(packs) if packs else "ghibli"
+            print(f"  [style] auto 回退随机：{e} -> {cfg['style']}")
     editorial = str(cfg.get("layout", "")).lower() == "editorial"
     board_icons = []
     if editorial:

@@ -54,7 +54,10 @@ def apply(cfg, *, style_root=None, check=False):
 
     # 风格包
     style = cfg.get("style", "ghibli")
-    if not (style_root / style / "style.json").exists() and not (style_root / style).is_dir():
+    # random / auto 是「待选」标记，不是包名：不要当成不存在的包回退成 ghibli
+    if str(style).lower() in ("random", "auto"):
+        _note(notes, "style", "keep", f"style={style} 是待选标记，交给 pick_style 决定")
+    elif not (style_root / style / "style.json").exists() and not (style_root / style).is_dir():
         cfg["style"] = "ghibli"
         _note(notes, "style", "fallback", f"风格包 {style} 不存在，回退 ghibli")
         style = "ghibli"

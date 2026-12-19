@@ -390,6 +390,40 @@ python3 tools/ref_style_scenes.py --ref-dir "_公共/素材库/风景参考" --s
 > 左上被树冠压住时（如「秋树隧道」），靠眉标小底片（`board.header` 自动垫半透明圆角片）保证可读；**不要**整幅加纱，会把画面压灰。
 > 确需整幅柔化时才用 `config.veil={"color":"#FBF6EA","alpha":70}`。
 
+### 风格怎么选（不许默认第一款）
+
+**三种入口，优先级从高到低：**
+
+| 写法 | 谁决定 | 什么时候用 |
+| --- | --- | --- |
+| `config.style: "guochao"` | 人（你点名 / 风格板挑选） | 已经定了，工具不要再动 |
+| `config.style: "auto"` | `tools/pick_style.py` | 想让工具按内容自动选 |
+| 不写 style | 回落 `ghibli` | 只该用于风格实验，**不要拿它当默认出片** |
+
+**`auto` 的三层决策：**
+
+1. **内容匹配**：把这条片子的标签（`config.style_tags`，如 `["AI","工具"]`）对到每个包 `style.json` 的 `best_for`；
+   命中就只在命中集合里挑，一个都没命中才放开到全部。标签有同义词表（儿童→亲子/教学、节日→喜庆/国潮、评测→工具…）。
+2. **轮转去重**：排除最近 3 次用过的包（保底至少留 4 个候选），避免连续同款。
+3. **均衡加权**：`(1+内容命中分)² / (1+该包已用次数×0.9)` —— 命中越多越优先，用过越多越往后；
+   `style_seed` 可复现同一结果，`style_record`（默认 true）把这次选择写进 `state/style_history.json`。
+
+```json
+{ "style": "auto", "style_tags": ["AI", "工具"], "style_seed": 11 }
+```
+
+**命令行同样可用：**
+
+```bash
+python3 tools/pick_style.py --tags "AI,工具" --json     # 只推荐
+python3 tools/pick_style.py --tags "节日" --record       # 推荐并记账
+python3 tools/pick_style.py --history                   # 看用过几次
+python3 tools/pick_style.py --simulate 24 --tags-cycle "AI,工具|节日,品牌|儿童,科普|审美,怀旧" --seed 7
+```
+
+**判断均不均衡，要看「同一标签组内」的分布，不是全局 12 款都用一遍**：
+节日内容只匹配 `guochao`，它就该次次是 guochao；如果为了凑覆盖率硬塞别的包，才是错的。
+
 ### editorial 白板的四条硬规矩（强制）
 
 1. **必须有图标，且必须相关**：`board.icons` 或自动匹配（`tools/auto_icons.py`）。
