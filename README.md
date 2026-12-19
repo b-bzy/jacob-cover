@@ -92,7 +92,8 @@ python3 tools/match_logos.py --title "Codex 能干什么"           # 品牌 Log
 | `tools/build_new_style.py` | 一键建新风格包（bg×3 + 人像 + 字体 + style.json + sample） |
 | `tools/ref_style_scenes.py` | 用真实风景照做图生图，渲染成风格包画风的三画幅场景底图 |
 | `tools/auto_icons.py` | 按标题/主题自动挑 1–2 个图标，白板必须有图标 |
-| `tools/portrait_polish.py` | 人像打磨：白底抠像（去碎白斑）+ 锐化 + 提对比 |
+| `tools/portrait_cutout.py` | 人像纯轮廓抠像：自适应容差泛洪 + 去碎块 + 边缘去白（去白底/米底色块） |
+| `tools/portrait_polish.py` | 人像打磨：锐化 + 提对比（抠像之后再跑） |
 | `diagram.py` | 关系图绘制（funnel / split） |
 | `brand-logos/` | 品牌 Logo（迁移自 oil-cover，商标归各自公司） |
 | `styles/<包>/` | 风格包：三画幅背景、人像、字体、`style.json` 主题色 |

@@ -402,11 +402,15 @@ python3 tools/ref_style_scenes.py --ref-dir "_公共/素材库/风景参考" --s
    手绘笔刷下划线、彩色 chip 步骤 + 手绘箭头）→ 存 `board_u1_<aspect>.png` 并写回 `board.card_image`。
    layout 渲染时优先用这张生成卡（图标由代码叠加，保证正确）；U1 失败/无额度时会退回代码卡，
    **必须如实说明是代码卡不是生图卡**。
-4. **人像不许发虚**：换风格或重生成人像后跑
+4. **人像必须纯轮廓，不许带底色块**（2026-12-19 修掉的 bug：水彩/纸感底图被泛洪漏掉，人像变成一块米白矩形）
    ```bash
-   python3 tools/portrait_polish.py --in styles/<风格>/_portrait_raw.png \
-       --out styles/<风格>/portrait.png --contrast 1.22 --sharp 170
+   python3 tools/portrait_cutout.py --in styles/<风格>/_portrait_raw.png \
+       --out styles/<风格>/portrait.png --tol 34 --report
    ```
+   - 种子取四边 + 四角 2%，容差自适应，只留最大前景块，腐蚀 2px + 羽化，边缘去白
+   - 验收看 `--report`：`近白 ≤ 2%`、`底行/右列不透明数` 不应是整行整列（否则就是矩形残留）
+   - **根因在源图**：生成人像时提示词必须写死「纯白 #FFFFFF 底、硬轮廓、溅射不出体」；带纸纹/水彩溅射的底图再怎么抠都会留白边
+   - 需要更锐时再跑 `tools/portrait_polish.py`（锐化/提对比），顺序：先 cutout 再 polish
 
 ### 白板丰富度自检
 

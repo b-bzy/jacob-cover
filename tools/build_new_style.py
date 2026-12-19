@@ -48,7 +48,7 @@ PACKS = {
                            "hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right "
                            "hand in a peace sign, upper body facing the camera, thick impasto brushstrokes, "
                            "swirling directional strokes, bold dark outlines, saturated cobalt/viridian/ochre "
-                           "palette, plain pure white background, no scenery, no text.",
+                           "BACKGROUND RULE: solid uniform pure white #FFFFFF background, no paper grain / wash / gradient / vignette / shadow / splash / splatter / bleed outside the figure; the silhouette meets the white on a crisp hard edge, every stroke and texture lives strictly inside the body. Plain pure white background, no scenery, no text.",
     },
     "gallery": {
         "name": "明亮画廊 · 杂志浅底",
@@ -71,7 +71,7 @@ PACKS = {
                            "right hand in a peace sign, upper body facing the camera. Light airy pastel palette on a "
                            "warm cream ground, soft watercolor edges, visible paper grain, thin ink contour only where "
                            "it helps, BRIGHT and fresh — no dark gray tones, no photographic skin texture, no heavy "
-                           "shadows. Plain pure white background, no scenery, no text.",
+                           "BACKGROUND RULE: solid uniform pure white #FFFFFF background, no paper grain / wash / gradient / vignette / shadow / splash / splatter / bleed outside the figure; the silhouette meets the white on a crisp hard edge, every stroke and texture lives strictly inside the body. Plain pure white background, no scenery, no text.",
     },
 }
 
@@ -266,7 +266,9 @@ def main():
     key = api_key()
     make_meta(a.name, pack)
     if a.recut:
-        cut_white(STYLES / a.name / "_portrait_raw.png", STYLES / a.name / "portrait.png")
+        import portrait_cutout
+        portrait_cutout.cut(STYLES / a.name / "_portrait_raw.png",
+                            STYLES / a.name / "portrait.png", 34)
         sample(a.name)
         return
     if not a.portrait_only:
