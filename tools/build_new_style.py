@@ -111,17 +111,18 @@ NEW_PACKS = {
                   "palette of midnight navy / cold silver / one warm accent, crisp clean edges, no heavy texture. " + BG_RULE),
     ),
     "anime": dict(
-        name="日系动画 · 清爽青春",
-        positioning="清晰线条、明亮饱和、青春通透，接近新海诚式日常光，适合成长/生活方式/叙事",
+        name="日系动画 · 都市黄昏",
+        positioning="现代都市夜景与校园黄昏：清晰线条、暮色天空、暖窗灯光、电车与楼群，青春叙事感",
         best_for=["成长", "叙事", "生活", "情绪"],
         prompt=dict(
-            lineage="modern Japanese anime background art, crisp line work, luminous saturated daylight, Makoto-Shinkai-like clarity",
-            light_color="bright clear daylight, saturated cerulean #4E9BD8 sky, warm sunlight #FFD98A, fresh green #7FB86A, "
-                        "soft blush #F3B7AD accents, clean white highlights",
+            lineage="modern Japanese anime background art, crisp line work, urban dusk and campus twilight, Makoto-Shinkai-like clarity",
+            light_color="dusk gradient: pale peach #FFD9B0 into lavender #B49BD8 into deep cyan #2E5C8A, "
+                        "warm window glow #FFC46B, cool street #3E5A78, clean white highlights",
             material="crisp thin line art, flat anime colour with two-tone cel shading, detailed specular highlights, "
-                     "clean airy gradient sky, subtle lens flare only at the edge",
-            composition="top 32% clean gradient sky for a two-line dark title; interest in the lower third and the RIGHT edge "
-                        "(rooftops / riverside / school-yard) with a solid standing edge at the bottom right",
+                     "clean dusk gradient sky, warm window lights, subtle lens flare only at the edge",
+            composition="top 32% is a PALE dusk sky (peach into lavender — kept light so a dark title stays readable); "
+                        "interest sits in the lower third and the RIGHT edge — campus railings, a riverside road, "
+                        "city towers with warm lit windows and a passing tram — with a solid standing edge at the bottom right",
             negatives="no people, no text, no watermark, no photo realism, no heavy grain, no dark murk, "
                       "no busy detail behind the title zone"),
         portrait=("Repaint this photo as a modern Japanese anime character illustration of the SAME person: young Chinese man, "
@@ -130,24 +131,30 @@ NEW_PACKS = {
                   "highlights, luminous eyes behind the glasses, clean fresh look, natural anime proportions, face recognisably "
                   "the same person. " + BG_RULE),
     ),
-    "pixar": dict(
-        name="皮克斯 3D · 圆润亲和",
-        positioning="圆润角色、明亮日光、细腻材质，温暖亲和，适合科普/亲子/大众向",
-        best_for=["科普", "大众", "亲和", "故事"],
+    "claymation": dict(
+        name="黏土定格 · plasticine",
+        positioning="黏土定格动画：橡皮泥质感、圆润手工造型、可见指纹与捏痕、柔棚光，温暖手作感",
+        best_for=["手作", "故事", "亲子", "趣味"],
+        theme=dict(ink="#3A2A1E", ink2="#7A604C", cream="#FFF6E9", accent="#E0704B",
+                   board_fill="#FFFBF2", board_line="#E4D2B8", board_head="#FBEFDC",
+                   board_text="#4A3526", board_num="#D9714E", board_sub="#7C6250",
+                   board_rowline="#E8D8C0", board_dots=["#E0704B", "#E8B04B", "#E0704B"], veil=None),
         prompt=dict(
-            lineage="Pixar-style 3D animated background, rounded chunky forms, soft global illumination, warm friendly palette",
-            light_color="warm afternoon sun #FFD9A0, clear sky blue #8CC6EA, spring green #9CCB7A, terracotta #C97B5A, "
-                        "soft cream highlights, gentle bounce light",
-            material="smooth rounded 3D geometry, soft subsurface scattering, clean matte surfaces, gentle ambient occlusion, "
-                     "subtle depth of field, no harsh specular",
-            composition="top 32% soft sky with a rounded hill for a two-line dark title; rounded landscape and small props in "
-                        "the lower third and the RIGHT edge, with a firm rounded ground edge at the bottom right",
-            negatives="no people, no text, no watermark, no photo realism, no hard shadows, no neon, no clutter"),
-        portrait=("Render this photo as a Pixar-style 3D animated character of the SAME person: young Chinese man, short black "
-                  "hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. "
-                  "Style: rounded friendly 3D forms, soft subsurface skin, expressive stylised eyes behind the glasses, chunky "
-                  "simplified hair, matte fabric with soft folds, warm bounce light, clean cartoon shading, face recognisably "
-                  "the same person. " + BG_RULE),
+            lineage="claymation stop-motion set, plasticine modelling clay, handmade rounded props, visible fingerprints and tool marks",
+            light_color="soft studio daylight, warm butter #F6E4C4 background, terracotta #C9704E, "
+                        "sage #8FA97C, butter yellow #E8C25A, soft grey-beige shadows",
+            material="matte modelling clay with subtle fingerprints, slightly imperfect hand-shaped edges, "
+                     "tiny tool grooves, soft studio shadow, miniature set scale, no gloss",
+            composition="top 32% is a plain warm clay backdrop for a two-line dark brown title; tiny handmade clay "
+                        "props (trees, hills, a little house, clouds) fill the lower third and the RIGHT edge, "
+                        "with a soft clay ground edge at the bottom right",
+            negatives="no people, no text, no logo, no watermark, no photo realism, no glossy plastic, no neon, "
+                      "no busy detail behind the title zone"),
+        portrait=("Repaint this photo as a claymation plasticine figure of the SAME person: young Chinese man, short black hair, "
+                  "thin black-framed glasses, denim shirt, dark strap, right hand making a peace sign. Style: hand-modelled "
+                  "plasticine — matte clay surface, soft rounded simplified forms, visible fingerprints and tiny tool marks, "
+                  "slightly imperfect handmade edges, soft studio light, miniature puppet proportions but recognisable face "
+                  "through the clay glasses and hair. " + BG_RULE),
     ),
     "guochao": dict(
         name="红金国潮 · 喜庆华丽",

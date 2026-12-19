@@ -1,6 +1,6 @@
 {
-  "name": "日系动画 · 清爽青春",
-  "positioning": "清晰线条、明亮饱和、青春通透，接近新海诚式日常光，适合成长/生活方式/叙事",
+  "name": "日系动画 · 都市黄昏",
+  "positioning": "现代都市夜景与校园黄昏：清晰线条、暮色天空、暖窗灯光、电车与楼群，青春叙事感",
   "best_for": [
     "成长",
     "叙事",
@@ -9,10 +9,10 @@
   ],
   "font": "楷体（霞鹜文楷 Medium）",
   "prompt": {
-    "lineage": "modern Japanese anime background art, crisp line work, luminous saturated daylight, Makoto-Shinkai-like clarity",
-    "light_color": "bright clear daylight, saturated cerulean #4E9BD8 sky, warm sunlight #FFD98A, fresh green #7FB86A, soft blush #F3B7AD accents, clean white highlights",
-    "material": "crisp thin line art, flat anime colour with two-tone cel shading, detailed specular highlights, clean airy gradient sky, subtle lens flare only at the edge",
-    "composition": "top 32% clean gradient sky for a two-line dark title; interest in the lower third and the RIGHT edge (rooftops / riverside / school-yard) with a solid standing edge at the bottom right",
+    "lineage": "modern Japanese anime background art, crisp line work, urban dusk and campus twilight, Makoto-Shinkai-like clarity",
+    "light_color": "dusk gradient: pale peach #FFD9B0 into lavender #B49BD8 into deep cyan #2E5C8A, warm window glow #FFC46B, cool street #3E5A78, clean white highlights",
+    "material": "crisp thin line art, flat anime colour with two-tone cel shading, detailed specular highlights, clean dusk gradient sky, warm window lights, subtle lens flare only at the edge",
+    "composition": "top 32% is a PALE dusk sky (peach into lavender — kept light so a dark title stays readable); interest sits in the lower third and the RIGHT edge — campus railings, a riverside road, city towers with warm lit windows and a passing tram — with a solid standing edge at the bottom right",
     "negatives": "no people, no text, no watermark, no photo realism, no heavy grain, no dark murk, no busy detail behind the title zone"
   },
   "portrait": {

@@ -1,0 +1,41 @@
+{
+  "name": "黏土定格 · plasticine",
+  "positioning": "黏土定格动画：橡皮泥质感、圆润手工造型、可见指纹与捏痕、柔棚光，温暖手作感",
+  "best_for": [
+    "手作",
+    "故事",
+    "亲子",
+    "趣味"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "claymation stop-motion set, plasticine modelling clay, handmade rounded props, visible fingerprints and tool marks",
+    "light_color": "soft studio daylight, warm butter #F6E4C4 background, terracotta #C9704E, sage #8FA97C, butter yellow #E8C25A, soft grey-beige shadows",
+    "material": "matte modelling clay with subtle fingerprints, slightly imperfect hand-shaped edges, tiny tool grooves, soft studio shadow, miniature set scale, no gloss",
+    "composition": "top 32% is a plain warm clay backdrop for a two-line dark brown title; tiny handmade clay props (trees, hills, a little house, clouds) fill the lower third and the RIGHT edge, with a soft clay ground edge at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no photo realism, no glossy plastic, no neon, no busy detail behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a claymation plasticine figure of the SAME person: young Chinese man, short black hair, thin black-framed glasses, denim shirt, dark strap, right hand making a peace sign. Style: hand-modelled plasticine — matte clay surface, soft rounded simplified forms, visible fingerprints and tiny tool marks, slightly imperfect handmade edges, soft studio light, miniature puppet proportions but recognisable face through the clay glasses and hair. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#3A2A1E",
+    "ink2": "#7A604C",
+    "cream": "#FFF6E9",
+    "accent": "#E0704B",
+    "board_fill": "#FFFBF2",
+    "board_line": "#E4D2B8",
+    "board_head": "#FBEFDC",
+    "board_text": "#4A3526",
+    "board_num": "#D9714E",
+    "board_sub": "#7C6250",
+    "board_rowline": "#E8D8C0",
+    "board_dots": [
+      "#E0704B",
+      "#E8B04B",
+      "#E0704B"
+    ],
+    "veil": null
+  }
+}

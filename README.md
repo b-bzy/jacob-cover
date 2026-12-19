@@ -15,7 +15,7 @@
 - **品牌 Logo**：`brand-logos/` 28 个产品图标，命中主产品就画在标题上方（纯图标）
 - **工具图标**：贴白板内容块尾部，3D 挤出效果
 - **人像**：风格包内置 `portrait.png`，画高 37.5%，右下角
-- **风格包**：`ghibli` 宫崎骏（默认）、`anime` 日系动画、`pixar` 皮克斯 3D、`futurism` 未来主义、`guochao` 红金国潮、`gallery` 明亮画廊、`vangogh` 梵高、`vaporwave` 蒸汽波
+- **风格包**：`ghibli` 宫崎骏（默认）、`anime` 日系动画、`claymation` 黏土定格、`futurism` 未来主义、`guochao` 红金国潮、`gallery` 明亮画廊、`vangogh` 梵高、`vaporwave` 蒸汽波
 - **场景**：每片换一景（海岛 / 林间 / 雨町 / 夜月 / 花田…），避免连续两条同景
 
 ## 十二款风格
@@ -25,8 +25,8 @@
 <table>
 <tr>
 <td align="center" width="25%"><img src="styles/ghibli/sample.png" width="210"><br><sub><b>ghibli</b> · 宫崎骏 · 水彩田园<br>暖斜阳 / 大片天空 / 草坡团树</sub></td>
-<td align="center" width="25%"><img src="styles/anime/sample.png" width="210"><br><sub><b>anime</b> · 日系动画 · 清爽青春<br>清晰线条 / 明亮饱和 / 新海诚式日常</sub></td>
-<td align="center" width="25%"><img src="styles/pixar/sample.png" width="210"><br><sub><b>pixar</b> · 皮克斯 3D · 圆润亲和<br>圆润角色 / 柔和日光 / 温暖亲和</sub></td>
+<td align="center" width="25%"><img src="styles/anime/sample.png" width="210"><br><sub><b>anime</b> · 日系动画 · 都市黄昏<br>清晰线条 / 暮色天空 / 暖窗灯光</sub></td>
+<td align="center" width="25%"><img src="styles/claymation/sample.png" width="210"><br><sub><b>claymation</b> · 黏土定格 · plasticine<br>橡皮泥质感 / 指纹捏痕 / 柔棚光</sub></td>
 <td align="center" width="25%"><img src="styles/futurism/sample.png" width="210"><br><sub><b>futurism</b> · 未来主义 · 科技发光<br>冷蓝金属 / 发光界面 / 暗底浅字</sub></td>
 </tr>
 <tr>
@@ -47,7 +47,7 @@
 | --- | --- | --- | --- |
 | `ghibli` | 宫崎骏 · 水彩田园 | 暖斜阳 / 大片天空 / 草坡团树 | 最稳、最不容易出错 |
 | `anime` | 日系动画 · 清爽青春 | 清晰线条 / 明亮饱和 / 新海诚式日常 | 成长 / 生活 / 叙事 |
-| `pixar` | 皮克斯 3D · 圆润亲和 | 圆润角色 / 柔和日光 / 温暖亲和 | 科普 / 亲子 / 大众向 |
+| `claymation` | 黏土定格 · plasticine | 橡皮泥质感 / 指纹捏痕 / 柔棚光 | 手作 / 故事 / 亲子 |
 | `futurism` | 未来主义 · 科技发光 | 冷蓝金属 / 发光界面 / 暗底浅字 | AI / 工具 / 前沿 |
 | `guochao` | 红金国潮 · 喜庆华丽 | 中国红 + 鎏金 + 灯笼云纹 | 节日 / 品牌 / 国潮 |
 | `gallery` | 明亮画廊 · 杂志浅底 | 暖瓷白 / 淡彩雾气 / 通透明亮 | 评测 / 方法 / 产品 |
