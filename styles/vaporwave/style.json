@@ -1,0 +1,41 @@
+{
+  "name": "蒸汽波 · 复古霓虹",
+  "positioning": "粉紫渐变落日、霓虹网格地面、棕榈与古典雕塑、复古电脑窗口，怀旧迷幻的电子美学",
+  "best_for": [
+    "怀旧",
+    "审美",
+    "音乐",
+    "生活方式"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "vaporwave aesthetic background art, retro 1990s digital nostalgia, neon sunset grid, marble statue and palm silhouettes",
+    "light_color": "sunset gradient magenta #FF6FD8 into violet #A46BFF into deep indigo #3B2E7A, cyan glow #6FE0F0, warm peach horizon #FFB27A, dark plum shadows",
+    "material": "neon wire-grid floor, chrome and glass reflections, subtle CRT scanlines, dithered gradient sky, VHS softness at the edges, glossy plastic",
+    "composition": "the top 32% is a calm gradient sky for a two-line light title; the interest is a neon sun disc and a wire-grid ground in the lower third with palm silhouettes and a classical marble bust fragment on the RIGHT edge; a solid glowing ground line at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no photo realism, no busy detail behind the title zone, no rainbow clutter"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a vaporwave retro-digital illustration of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: vaporwave colour grade — magenta and cyan neon rim light on the hair and shoulders, violet shadows, glossy chrome highlights, subtle CRT scanline texture over the figure, 1980s airbrush feel, clean crisp silhouette, face recognisably the same person. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#FFF0FB",
+    "ink2": "#D9B8E8",
+    "cream": "#1A1230",
+    "accent": "#FF6FD8",
+    "board_fill": "#221436",
+    "board_line": "#5B3F7A",
+    "board_head": "#2A1A44",
+    "board_text": "#F6E4FF",
+    "board_num": "#FF8FD9",
+    "board_sub": "#C9A8DE",
+    "board_rowline": "#4B3568",
+    "board_dots": [
+      "#FF6FD8",
+      "#6FE0F0",
+      "#A46BFF"
+    ],
+    "veil": null
+  }
+}

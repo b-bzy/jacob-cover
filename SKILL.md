@@ -1,6 +1,6 @@
 ---
 name: jacob-cover
-description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书 / 16:9）。七个内置风格：宫崎骏·水彩田园（默认）、日系动画、皮克斯 3D、未来主义、红金国潮、梵高、明亮画廊；白板支持抽帧证据卡（evidence，DeepSeek 多模态选块 + U1-Pro 重绘内容卡）、矢量关系图（funnel/split/balance/loopline/新造）、清单 / 截图。触发词：做封面、jacob-cover、出封面。开头必跑 Ask-gate；标题作者定稿后锁定原文，只断行不改写。
+description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书 / 16:9）。八个内置风格：宫崎骏·水彩田园（默认）、日系动画、皮克斯 3D、未来主义、红金国潮、明亮画廊、梵高、蒸汽波；白板支持抽帧证据卡（evidence，DeepSeek 多模态选块 + U1-Pro 重绘内容卡）、矢量关系图（funnel/split/balance/loopline/新造）、清单 / 截图。触发词：做封面、jacob-cover、出封面。开头必跑 Ask-gate；标题作者定稿后锁定原文，只断行不改写。
 ---
 
 # jacob-cover
@@ -11,7 +11,7 @@ description: 给 Jacob 的视频生成三画幅封面（4:3 B站 / 3:4 小红书
 
 - 引擎：`<本 skill 目录>/layout.py`（读 `styles/<名>/style.json` 的主题色，缺省=宫崎骏现值）
 - 风格包：`styles/<名>/`（bg-4x3/3x4/16x9.png、portrait.png、font.ttf、可选 font_board.ttf、style.json）
-  - `ghibli` 宫崎骏·水彩田园（默认）· `anime` 日系动画 · `pixar` 皮克斯 3D · `futurism` 未来主义 · `guochao` 红金国潮 · `vangogh` 梵高 · `gallery` 明亮画廊
+  - `ghibli` 宫崎骏·水彩田园（默认）· `anime` 日系动画 · `pixar` 皮克斯 3D · `futurism` 未来主义 · `guochao` 红金国潮 · `gallery` 明亮画廊 · `vangogh` 梵高 · `vaporwave` 蒸汽波
   - 2026-12-15 废弃：`lineart` 极简单线、`editorial` 清爽科技杂志（归档在仓库 `_资料/废弃风格-2026-12-15/`）
 - 图标库：`icons/`（按视频实际用到的工具挑）
 - 品牌 Logo：`brand-logos/`（28 个 AI 产品的透明 PNG，迁移自 oil-cover；按主产品匹配，见 `tools/match_logos.py`）
@@ -124,7 +124,7 @@ python3 tools/preflight.py record --mode script --video <路径> --ip <路径|ke
   它把 `styles/<包>/sample.png` 拼成一张风格板（每款一张真实成品封面）。把这张图在对话里放出来，
   再发 `ask_user_question` —— 提问工具只能带文字选项，图必须提前贴，否则用户只能看名字瞎选。
 - 选项 = `styles/` 现有包（`preflight --json` 的 `styles` 字段给出名字 / 定位 / 字体 / `sample` 路径）
-- 现有七款：`ghibli`（默认）`anime` `pixar` `futurism` `guochao` `gallery` `vangogh`，背景与人像都是 `sensenova-u1-pro` 出的图
+- 现有八款：`ghibli`（默认）`anime` `pixar` `futurism` `guochao` `gallery` `vangogh` `vaporwave`，背景与人像都是 `sensenova-u1-pro` 出的图
 - 另给一项「先出 2–3 个风格的对比图再定」→ 走 `tools/preview_styles.py`（重渲染，不是读缓存）
 - 定了只写 `config.json` 的 `style`，引擎、骨架、字号和硬规则一概不动
 - **新增/替换风格包时同步更新 `styles/<包>/sample.png`**，否则风格板上那张图会是旧的
@@ -349,6 +349,7 @@ python3 tools/preflight.py record --style anime \
 | `pixar` | 皮克斯 3D · 圆润亲和 | `build_new_style --name pixar` |
 | `futurism` | 未来主义 · 科技发光（暗底 + 冷光，浅色标题） | `build_new_style --name futurism` |
 | `guochao` | 红金国潮 · 喜庆华丽 | `build_new_style --name guochao` |
+| `vaporwave` | 蒸汽波 · 复古霓虹（粉紫渐变/霓虹网格/古典雕塑） | `build_new_style --name vaporwave` |
 | `vangogh` | 梵高 · 厚涂油画 | `tools/build_new_style.py --name vangogh` |
 | `gallery` | 明亮画廊 · 杂志浅底（对齐 oil-cover：暖瓷白 + 淡彩雾气，亮色不灰暗） | `tools/build_new_style.py --name gallery` |
 
