@@ -1,0 +1,42 @@
+{
+  "name": "Q版 · 大头小身",
+  "positioning": "Q版大头小身、圆润比例、夸张表情、可爱造型、简化结构、明亮配色、卡通轮廓、强 IP 感",
+  "best_for": [
+    "轻松",
+    "日常",
+    "教学",
+    "IP"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "chibi cute cartoon art, big head small body, rounded shapes, bright warm palette, thick clean outline",
+    "light_color": "warm sunny yellow #FFD166 and cream #FFF4E0 background, coral #FF7A45 accents, mint #9ED9C0 and sky #8CC6EA secondary blocks, soft warm shadows",
+    "material": "flat bright colour blocks, thick rounded cartoon outlines, simple shapes, no texture, gentle drop shadow under objects, cheerful sticker-like finish",
+    "composition": "the top 32% is a flat warm cream background for a two-line dark brown title; a couple of simple rounded props (sun, hill, clouds) fill the lower third and the RIGHT edge, with a clean solid ground line at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no photorealism, no detailed shading, no dark moody tones, no busy detail behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a chibi (Q-version) cartoon character of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: big head and small body with roughly 1:1.6 head-to-body ratio, large expressive eyes behind round glasses, simplified rounded features, thick clean dark outline, flat bright cartoon colour, cheerful expression, sticker-like finish, still recognisably him through hair and glasses. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text.",
+    "scale": 0.46
+  },
+  "theme": {
+    "ink": "#3A2418",
+    "ink2": "#7A5A46",
+    "cream": "#FFF4E0",
+    "accent": "#FF7A45",
+    "board_fill": "#FFFDF6",
+    "board_line": "#EBD3B4",
+    "board_head": "#FFF0D8",
+    "board_text": "#4A3120",
+    "board_num": "#F2793C",
+    "board_sub": "#7C5E48",
+    "board_rowline": "#EEDCC2",
+    "board_dots": [
+      "#FF7A45",
+      "#FFC24B",
+      "#FF7A45"
+    ],
+    "veil": null
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "青花瓷绘 · 钴蓝白瓷",
+  "positioning": "钴蓝线描、白瓷底色、蓝白单色、釉下绘制、花鸟纹样与连续边饰，留白构图，瓷釉光泽",
+  "best_for": [
+    "文化",
+    "品质",
+    "传统",
+    "雅致"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "Chinese blue-and-white porcelain painting, cobalt line work on white glaze, auspicious florals and pavilions",
+    "light_color": "porcelain white #F8FBFE with a faint cool glaze sheen, cobalt blue #1E4E8C and #356FB0, pale grey-blue #C9D8E8 shadows, no other hues",
+    "material": "fine cobalt brush line work, flat white-glaze ground, underwater-glaze softness, continuous border pattern framing the edges, glossy ceramic highlights, generous empty space",
+    "composition": "the top 32% is plain white glaze for a two-line cobalt title; the motif — pavilion, birds, branches, waves — sits in the lower third and along the RIGHT edge, with a continuous decorative border running along the bottom and right, and a solid ground line at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no photo realism, no warm colours, no red, no busy pattern behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a Chinese blue-and-white porcelain painting of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: cobalt line work and flat blue washes on white porcelain glaze — thin even cobalt outlines, graded blue washes inside the shape, glaze sheen, decorative floral border only at the figure's edges, monochrome blue-and-white only, face recognisably the same person. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text.",
+    "scale": 0.4
+  },
+  "theme": {
+    "ink": "#15325C",
+    "ink2": "#4A6690",
+    "cream": "#F8FBFE",
+    "accent": "#1E4E8C",
+    "board_fill": "#FBFDFF",
+    "board_line": "#C9D8E8",
+    "board_head": "#EFF5FB",
+    "board_text": "#27456F",
+    "board_num": "#3C6FA8",
+    "board_sub": "#5A7699",
+    "board_rowline": "#D5E2F0",
+    "board_dots": [
+      "#1E4E8C",
+      "#1E4E8C",
+      "#1E4E8C"
+    ],
+    "veil": null
+  }
+}

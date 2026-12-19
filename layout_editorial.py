@@ -425,7 +425,13 @@ def place_portrait(canvas, style_dir, aspect, g, cfg):
         print(f"  [{aspect}] warn: 风格包缺 portrait.png，跳过人像")
         return
     im = Image.open(src).convert("RGBA")
-    ph = int(canvas.size[1] * float(p.get("scale", g["portrait_h"])))
+    dflt = g["portrait_h"]
+    try:
+        dflt = float((json.loads((style_dir / "style.json").read_text(encoding="utf-8")).get("portrait") or {})
+                     .get("scale") or dflt)
+    except Exception:
+        pass
+    ph = int(canvas.size[1] * float(p.get("scale", dflt)))
     k = ph / im.height
     im = im.resize((max(1, int(im.width * k)), ph), Image.LANCZOS)
     if p.get("flip"):

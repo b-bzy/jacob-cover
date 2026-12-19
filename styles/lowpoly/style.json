@@ -1,0 +1,41 @@
+{
+  "name": "低多边形 · 几何雕塑",
+  "positioning": "低多边形三维艺术，低面数网格、三角形切面、平面着色、硬边折线、分层光影、几何雕塑感",
+  "best_for": [
+    "科技",
+    "产品",
+    "设计",
+    "清爽"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "low-poly 3D geometric art, low face-count mesh, triangular facets, flat shading, faceted gradients",
+    "light_color": "clear daylight, sky blue #7FB8E6, faceted mountain white #E8F1F8, faceted greens #4E8F5F and #6FAF7A, warm stone #C9B08A, soft blue shadows",
+    "material": "triangular polygons with flat per-face shading, hard folded edges, no textures, geometric sculptural forms, crisp silhouette folds, subtle faceted colour gradients",
+    "composition": "the top 32% is a faceted pale sky for a two-line dark title; faceted mountains, pines and a river occupy the lower third and the RIGHT edge, with a solid faceted ground plane at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no photographic texture, no smooth gradients, no realistic foliage, no busy detail behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Render this photo as a low-poly 3D geometric sculpture of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: low face-count triangular mesh, flat per-face shading, hard folded edges, no textures, faceted gradients, geometric stylised hair and glasses, sculptural head and shoulders, face recognisable through the faceting. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#22303F",
+    "ink2": "#5B6B7A",
+    "cream": "#F2F7FC",
+    "accent": "#5A8FD8",
+    "board_fill": "#F9FCFF",
+    "board_line": "#CBD9E6",
+    "board_head": "#EEF4FA",
+    "board_text": "#2A3B4C",
+    "board_num": "#5A8FD8",
+    "board_sub": "#61748A",
+    "board_rowline": "#D6E2EC",
+    "board_dots": [
+      "#5A8FD8",
+      "#5A8FD8",
+      "#5A8FD8"
+    ],
+    "veil": null
+  }
+}

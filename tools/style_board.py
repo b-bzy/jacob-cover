@@ -16,7 +16,8 @@ SKILL = HERE.parent
 FONT = SKILL / "styles" / "ghibli" / "font.ttf"
 
 
-ORDER = ["ghibli", "anime", "pixar", "futurism", "guochao", "gallery", "vangogh"]
+ORDER = ["ghibli", "anime", "pixar", "futurism", "guochao", "gallery", "vangogh", "vaporwave",
+         "porcelain", "pixel", "lowpoly", "chibi"]
 
 
 def load_packs():

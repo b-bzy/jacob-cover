@@ -1,0 +1,42 @@
+{
+  "name": "像素艺术 · 16bit",
+  "positioning": "十六位像素艺术，低分辨率像素网格、明显方形像素、硬边、无抗锯齿、有限色盘、抖动明暗、精灵图造型",
+  "best_for": [
+    "游戏",
+    "怀旧",
+    "技术",
+    "趣味"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "16-bit pixel art game scene, low-resolution pixel grid, limited palette, dithering, sprite style",
+    "light_color": "night forest palette: deep indigo #101A2E, moss green #2E6B4A, moonlight #FFF6DC, torch warm #FFD166, glowing cyan #6FE0F0, dark plum shadows",
+    "material": "visible square pixels at roughly 1:6 scale of the canvas, hard pixel edges with zero anti-aliasing, limited 12-colour palette, ordered dithering gradients, chunky pixel foliage and rocks",
+    "composition": "the top 32% is a flat dark pixel sky with a moon for a two-line light title; the scene — pixel forest, castle silhouette, stream and rocks — sits in the lower third and along the RIGHT edge, with a solid pixel ground line at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no smooth gradients, no photo realism, no vector shapes, no busy detail behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a 16-bit pixel-art game character of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: chunky square pixels on a coarse grid, limited 12-colour palette, hard pixel edges, zero anti-aliasing, ordered dithering on shadows, sprite-sheet look, readable at small size, face recognisable through the pixel abstraction. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text.",
+    "scale": 0.44
+  },
+  "theme": {
+    "ink": "#FFF6DC",
+    "ink2": "#C8BFA0",
+    "cream": "#101A2E",
+    "accent": "#6FE07A",
+    "board_fill": "#1B2A44",
+    "board_line": "#3E5A80",
+    "board_head": "#22334F",
+    "board_text": "#EAF2FF",
+    "board_num": "#6FE07A",
+    "board_sub": "#A8BBD4",
+    "board_rowline": "#34496B",
+    "board_dots": [
+      "#6FE07A",
+      "#6FE0F0",
+      "#FFD166"
+    ],
+    "veil": null
+  }
+}
