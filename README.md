@@ -64,7 +64,22 @@
 python3 tools/style_board.py --out /tmp/style-board.png --cols 4 --cell 620
 ```
 
-`config.style` 写包名即可换；写 `"random"` 会从「bg×3 + portrait + style.json」齐全的包里随机挑一个。
+### 风格怎么出（轮转，不随机）
+
+默认 `"style": "auto"`：按固定顺序轮转，每出一次往前走一格，走完一圈回到起点，从**最后一款**开始倒着走：
+
+```
+chibi → lowpoly → pixel → porcelain → vaporwave → vangogh
+→ gallery → guochao → futurism → claymation → anime → ghibli → chibi …
+```
+
+节日/品牌等特殊需求直接写包名特批（`"style": "guochao"`），**不推进指针**，后面照旧轮。
+
+```bash
+python3 tools/pick_style.py --peek                     # 下一次轮哪款
+python3 tools/pick_style.py --reset --start chibi     # 重置起点
+python3 tools/pick_style.py --explicit guochao        # 记一次特批
+```
 
 ## 安装
 
