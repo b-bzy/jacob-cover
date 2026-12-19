@@ -1,0 +1,41 @@
+{
+  "name": "红金国潮 · 喜庆华丽",
+  "positioning": "中国红 + 鎏金 + 传统纹样 + 现代排版，喜庆华丽，适合节日/品牌/国潮主题",
+  "best_for": [
+    "节日",
+    "品牌",
+    "国潮",
+    "喜庆"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "Chinese New-Year guochao poster art, red and gold, traditional auspicious patterns, modern flat layout",
+    "light_color": "festive China red #C8362B and #A8231C, gilded gold #D9A441, warm cream paper #FBF1E2, ink black #2A1414 accents, soft lantern glow",
+    "material": "flat vector-like guochao shapes, gold foil texture on ornaments, clean cream paper ground, cloud-and-wave pattern, lantern and plum-blossom motifs, crisp edges",
+    "composition": "top 32% clean cream paper with a thin gold border for a two-line ink-black title; red-gold ornaments (lanterns, clouds, waves, plum blossoms) hang along the RIGHT edge and the bottom, with a solid ground edge at the bottom right",
+    "negatives": "no people, no text, no logo, no watermark, no photo realism, no neon, no western style, no busy pattern behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a guochao (Chinese trendy) flat-illustration portrait of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: clean vector-like guochao line art, flat colour blocks, China-red and gilded-gold accent lighting on the edges, cream paper backdrop inside the body, gold foil detail on the strap, crisp outlines, festive but restrained, face recognisably the same person. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#2A1414",
+    "ink2": "#7A4A3A",
+    "cream": "#FBF1E2",
+    "accent": "#C8362B",
+    "board_fill": "#FFF8EC",
+    "board_line": "#E2C6A6",
+    "board_head": "#F7E7D2",
+    "board_text": "#4A2A1E",
+    "board_num": "#B5533C",
+    "board_sub": "#8A5A44",
+    "board_rowline": "#E8D2B6",
+    "board_dots": [
+      "#C8362B",
+      "#C8362B",
+      "#C8362B"
+    ],
+    "veil": null
+  }
+}

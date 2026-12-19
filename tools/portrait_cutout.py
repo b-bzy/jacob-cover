@@ -31,12 +31,38 @@ def _bg_color(a):
     return np.median(ring, axis=0)
 
 
+
+def _bg_field(a, scale=4, iters=90):
+    """用边缘像素向内扩散，估出一张平滑的「背景色场」（处理渐变/影棚底），再拿它做距离。"""
+    H, W, _ = a.shape
+    sw, sh = max(8, W // scale), max(8, H // scale)
+    small = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((sw, sh), Image.BILINEAR)).astype(np.float32)
+    known = np.zeros((sh, sw), bool)
+    known[0, :] = known[-1, :] = True
+    known[:, 0] = known[:, -1] = True
+    vals = small.copy()
+    for _ in range(iters):
+        up = np.roll(vals, 1, 0); up[0] = vals[0]
+        dn = np.roll(vals, -1, 0); dn[-1] = vals[-1]
+        lf = np.roll(vals, 1, 1); lf[:, 0] = vals[:, 0]
+        rt = np.roll(vals, -1, 1); rt[:, -1] = vals[:, -1]
+        avg = (up + dn + lf + rt) / 4
+        newly = (~known) & (np.roll(known, 1, 0) | np.roll(known, -1, 0) |
+                            np.roll(known, 1, 1) | np.roll(known, -1, 1))
+        vals[newly] = avg[newly]
+        known |= newly
+        if known.all():
+            break
+    field = np.asarray(Image.fromarray(vals.astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.int16)
+    return field
+
+
 def _flood(dist, seed_all, tol):
     """从边缘与当前背景连通处泛洪；返回访问位图。"""
     H, W = dist.shape
     vis = np.zeros((H, W), bool)
     dq = deque()
-    bgish = dist <= tol
+    bgish = (dist <= tol) & (grad <= gth)
     for x in range(W):
         for y in (0, H - 1):
             if bgish[y, x] and not vis[y, x]:
@@ -131,7 +157,7 @@ def _trim_edge_halo(rgb, alpha, band=0.005):
         alpha[kill] = 0
     return alpha
 
-def cut(src: Path, dst: Path, tol_base: int = 34, verbose: bool = False):
+def cut(src: Path, dst: Path, tol_base: int = 34, verbose: bool = False, gth: int = 22):
     """单轮泛洪：种子 = 边缘 d<=tol 的像素 + 四角 2% 区；只沿 d<=tol 扩。
     不做"整圈边缘强制当背景"，否则贴身人像（半身触底）会被吃掉。"""
     im = Image.open(src).convert("RGB")
@@ -139,6 +165,11 @@ def cut(src: Path, dst: Path, tol_base: int = 34, verbose: bool = False):
     H, W, _ = a.shape
     bg = _bg_color(a)
     dist = np.abs(a - bg).max(axis=2).astype(np.int16)
+    # 边缘屏障：轮廓处梯度大，不让泛洪穿过去（这样浅色衣服不会被误吃）
+    gray = np.asarray(Image.fromarray(a.astype(np.uint8)).convert("L")).astype(np.int16)
+    gx = np.abs(np.diff(gray, axis=1, prepend=gray[:, :1]))
+    gy = np.abs(np.diff(gray, axis=0, prepend=gray[:1, :]))
+    grad = np.maximum(gx, gy)
 
     seeds = np.zeros((H, W), bool)
     tol = tol_base
@@ -150,17 +181,17 @@ def cut(src: Path, dst: Path, tol_base: int = 34, verbose: bool = False):
     # 边缘上接近背景色的像素
     for x in range(W):
         for y in (0, H - 1):
-            if dist[y, x] <= tol:
+            if dist[y, x] <= tol and grad[y, x] <= gth:
                 seeds[y, x] = True
     for y in range(H):
         for x in (0, W - 1):
-            if dist[y, x] <= tol:
+            if dist[y, x] <= tol and grad[y, x] <= gth:
                 seeds[y, x] = True
 
     vis = seeds.copy()
     dq = deque(zip(*np.nonzero(seeds)))
     dq = deque((int(y), int(x)) for y, x in zip(*np.nonzero(seeds)))
-    bgish = dist <= tol
+    bgish = (dist <= tol) & (grad <= gth)
     while dq:
         y, x = dq.popleft()
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):

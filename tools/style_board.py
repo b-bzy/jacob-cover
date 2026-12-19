@@ -16,7 +16,7 @@ SKILL = HERE.parent
 FONT = SKILL / "styles" / "ghibli" / "font.ttf"
 
 
-ORDER = ["ghibli", "ink"]   # 默认风格排第一
+ORDER = ["ghibli", "anime", "pixar", "futurism", "guochao", "gallery", "vangogh"]
 
 
 def load_packs():
@@ -40,8 +40,22 @@ def load_packs():
     return packs
 
 
+def _wrap(d, text, f, maxw, max_lines=2):
+    lines, cur = [], ""
+    for ch in text:
+        if d.textlength(cur + ch, font=f) <= maxw:
+            cur += ch
+        else:
+            lines.append(cur); cur = ch
+            if len(lines) >= max_lines:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines
+
+
 def board(packs, cols=2, cell=980, out=Path("/tmp/style-board.png")):
-    label_h, head, gap, margin = 122, 172, 78, 56
+    label_h, head, gap, margin = 150, 172, 78, 56
     rows = (len(packs) + cols - 1) // cols
     W = margin * 2 + cols * cell + (cols - 1) * gap
     H = head + margin + rows * (label_h + cell) + (rows - 1) * gap + margin
@@ -54,7 +68,7 @@ def board(packs, cols=2, cell=980, out=Path("/tmp/style-board.png")):
     f_ds = ImageFont.truetype(str(FONT), 22)
     f_ft = ImageFont.truetype(str(FONT), 17)
 
-    d.text((margin, 42), "封面风格 · 内置 2 款", font=f_h1, fill=(28, 26, 22))
+    d.text((margin, 42), f"封面风格 · 内置 {len(packs)} 款", font=f_h1, fill=(28, 26, 22))
     d.text((margin, 104), "每款一张真实示例封面（同一套标题/白板/人像，只换风格包）· 选一个我就按它出三画幅",
            font=f_h2, fill=(96, 90, 82))
     d.line([(margin, head - 10), (W - margin, head - 10)], fill=(198, 190, 176), width=2)
@@ -64,15 +78,18 @@ def board(packs, cols=2, cell=980, out=Path("/tmp/style-board.png")):
         x = margin + c * (cell + gap)
         y = head + margin + r * (label_h + cell + gap)
         d.text((x + 2, y), f"{i + 1:02d}  {p['name']}", font=f_nm, fill=(26, 24, 20))
+        yy = y + 50
         if p["positioning"]:
-            d.text((x + 2, y + 50), p["positioning"], font=f_ds, fill=(104, 98, 88))
+            for ln in _wrap(d, p["positioning"], f_ds, cell - 8):
+                d.text((x + 2, yy), ln, font=f_ds, fill=(104, 98, 88)); yy += 28
         if p["font"]:
-            d.text((x + 2, y + 84), f"字体 · {p['font']}　包名 · {p['pack']}", font=f_ft,
+            d.text((x + 2, yy + 4), f"字体 · {p['font']}　包名 · {p['pack']}", font=f_ft,
                    fill=(140, 132, 120))
         im = Image.open(p["dir"] / "sample.png").convert("RGB")
-        im = im.resize((cell, int(im.height * cell / im.width)), Image.LANCZOS)
-        page.paste(im, (x, y + label_h))
-        d.rectangle([x, y + label_h, x + cell - 1, y + label_h + im.height - 1],
+        im.thumbnail((cell, cell), Image.LANCZOS)
+        ox = x + (cell - im.width) // 2
+        page.paste(im, (ox, y + label_h))
+        d.rectangle([ox, y + label_h, ox + im.width - 1, y + label_h + im.height - 1],
                     outline=(208, 200, 186), width=2)
     out.parent.mkdir(parents=True, exist_ok=True)
     page.save(out)

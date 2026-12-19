@@ -1,0 +1,41 @@
+{
+  "name": "日系动画 · 清爽青春",
+  "positioning": "清晰线条、明亮饱和、青春通透，接近新海诚式日常光，适合成长/生活方式/叙事",
+  "best_for": [
+    "成长",
+    "叙事",
+    "生活",
+    "情绪"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "modern Japanese anime background art, crisp line work, luminous saturated daylight, Makoto-Shinkai-like clarity",
+    "light_color": "bright clear daylight, saturated cerulean #4E9BD8 sky, warm sunlight #FFD98A, fresh green #7FB86A, soft blush #F3B7AD accents, clean white highlights",
+    "material": "crisp thin line art, flat anime colour with two-tone cel shading, detailed specular highlights, clean airy gradient sky, subtle lens flare only at the edge",
+    "composition": "top 32% clean gradient sky for a two-line dark title; interest in the lower third and the RIGHT edge (rooftops / riverside / school-yard) with a solid standing edge at the bottom right",
+    "negatives": "no people, no text, no watermark, no photo realism, no heavy grain, no dark murk, no busy detail behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a modern Japanese anime character illustration of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. Style: crisp thin line art, bright saturated anime colour, two-tone cel shading, detailed hair highlights, luminous eyes behind the glasses, clean fresh look, natural anime proportions, face recognisably the same person. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#1A1712",
+    "ink2": "#5A5248",
+    "cream": "#F3EDDF",
+    "accent": "#6E9E8B",
+    "board_fill": "#FBF6EA",
+    "board_line": "#DDD2BC",
+    "board_head": "#F4ECDA",
+    "board_text": "#4A4238",
+    "board_num": "#8E7A5C",
+    "board_sub": "#6E6455",
+    "board_rowline": "#DED2BA",
+    "board_dots": [
+      "#C9BCA4",
+      "#C9BCA4",
+      "#C9BCA4"
+    ],
+    "veil": null
+  }
+}

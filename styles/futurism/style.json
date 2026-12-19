@@ -1,0 +1,41 @@
+{
+  "name": "未来主义 · 科技发光",
+  "positioning": "流线型结构、冷蓝金属与发光界面，暗底冷光，适合 AI/工具/前沿主题",
+  "best_for": [
+    "AI",
+    "工具",
+    "前沿",
+    "科技"
+  ],
+  "font": "楷体（霞鹜文楷 Medium）",
+  "prompt": {
+    "lineage": "futuristic tech-key-art background, sleek streamlined architecture, luminous interface panels, cold light trails",
+    "light_color": "deep midnight navy #0B1424 to #16233A, luminous cyan #4FD1E0 rim light, cold silver #C7D6E6, a single warm accent #E0A24F for contrast, high-speed light streaks",
+    "material": "smooth brushed metal and glass, thin glowing line work, soft volumetric haze, mirrored reflections, crisp geometric silhouettes, faint holographic grid",
+    "composition": "top 32% almost plain deep navy for a two-line light title; the interest is a luminous city/engine mass in the RIGHT third with sweeping light trails; a solid metallic ground edge at the bottom right for the composited figure",
+    "negatives": "no people, no text, no logo, no watermark, no photoreal city photo, no neon rainbow, no clutter, no bright mass behind the title zone"
+  },
+  "portrait": {
+    "method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+    "prompt": "Repaint this photo as a futuristic tech-illustration portrait of the SAME person: young Chinese man, short black hair, thin black-framed glasses, light-blue denim shirt with a dark canvas strap, right hand making a peace sign. Style: sleek semi-realistic digital illustration, cool cyan rim light on the hair and shoulders, brushed metal and glass highlights, faint holographic sheen on the fabric, controlled colour palette of midnight navy / cold silver / one warm accent, crisp clean edges, no heavy texture. BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. Plain pure white background, no scenery, no text."
+  },
+  "theme": {
+    "ink": "#F2F6FF",
+    "ink2": "#AFC0D8",
+    "cream": "#0F1726",
+    "accent": "#4FD1E0",
+    "board_fill": "#101A2E",
+    "board_line": "#2C4560",
+    "board_head": "#16233A",
+    "board_text": "#DCE8F7",
+    "board_num": "#6FB6C9",
+    "board_sub": "#9FB4CB",
+    "board_rowline": "#27405C",
+    "board_dots": [
+      "#4FD1E0",
+      "#4FD1E0",
+      "#4FD1E0"
+    ],
+    "veil": null
+  }
+}

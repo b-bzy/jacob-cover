@@ -27,6 +27,13 @@ PHOTO_CANDIDATES = [
     "/Users/jacob/Desktop/Jacob-自媒体/已发布|OPC工作台-2026-12-13/05_过程素材/02_人像与抠图/原始照片.jpg",
 ]
 
+BG_RULE = ("BACKGROUND RULE — non-negotiable: the background is a SOLID, UNIFORM, PURE WHITE #FFFFFF field with "
+           "zero texture: no paper grain, no colour wash, no gradient, no vignette, no drop shadow, no glow, no "
+           "splashes, no splatter, no brush marks, no mist, no frame. The silhouette meets that white on a CRISP, "
+           "HARD, CLEAN edge with no soft bleed or halo; every line and colour lives strictly INSIDE the body. "
+           "Plain pure white background, no scenery, no text.")
+
+
 PACKS = {
     "vangogh": {
         "name": "梵高 · 厚涂油画",
@@ -48,7 +55,7 @@ PACKS = {
                            "hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right "
                            "hand in a peace sign, upper body facing the camera, thick impasto brushstrokes, "
                            "swirling directional strokes, bold dark outlines, saturated cobalt/viridian/ochre "
-                           "BACKGROUND RULE: solid uniform pure white #FFFFFF background, no paper grain / wash / gradient / vignette / shadow / splash / splatter / bleed outside the figure; the silhouette meets the white on a crisp hard edge, every stroke and texture lives strictly inside the body. Plain pure white background, no scenery, no text.",
+                           "palette. " + BG_RULE,
     },
     "gallery": {
         "name": "明亮画廊 · 杂志浅底",
@@ -71,10 +78,106 @@ PACKS = {
                            "right hand in a peace sign, upper body facing the camera. Light airy pastel palette on a "
                            "warm cream ground, soft watercolor edges, visible paper grain, thin ink contour only where "
                            "it helps, BRIGHT and fresh — no dark gray tones, no photographic skin texture, no heavy "
-                           "BACKGROUND RULE: solid uniform pure white #FFFFFF background, no paper grain / wash / gradient / vignette / shadow / splash / splatter / bleed outside the figure; the silhouette meets the white on a crisp hard edge, every stroke and texture lives strictly inside the body. Plain pure white background, no scenery, no text.",
+                           "shadows. " + BG_RULE,
     },
 }
 
+
+
+NEW_PACKS = {
+    "futurism": dict(
+        name="未来主义 · 科技发光",
+        positioning="流线型结构、冷蓝金属与发光界面，暗底冷光，适合 AI/工具/前沿主题",
+        best_for=["AI", "工具", "前沿", "科技"],
+        theme=dict(ink="#F2F6FF", ink2="#AFC0D8", cream="#0F1726", accent="#4FD1E0",
+                   board_fill="#101A2E", board_line="#2C4560", board_head="#16233A",
+                   board_text="#DCE8F7", board_num="#6FB6C9", board_sub="#9FB4CB",
+                   board_rowline="#27405C", board_dots=["#4FD1E0", "#4FD1E0", "#4FD1E0"], veil=None),
+        prompt=dict(
+            lineage="futuristic tech-key-art background, sleek streamlined architecture, luminous interface panels, cold light trails",
+            light_color="deep midnight navy #0B1424 to #16233A, luminous cyan #4FD1E0 rim light, cold silver #C7D6E6, "
+                        "a single warm accent #E0A24F for contrast, high-speed light streaks",
+            material="smooth brushed metal and glass, thin glowing line work, soft volumetric haze, mirrored reflections, "
+                     "crisp geometric silhouettes, faint holographic grid",
+            composition="top 32% almost plain deep navy for a two-line light title; the interest is a luminous city/engine "
+                        "mass in the RIGHT third with sweeping light trails; a solid metallic ground edge at the bottom right "
+                        "for the composited figure",
+            negatives="no people, no text, no logo, no watermark, no photoreal city photo, no neon rainbow, no clutter, "
+                      "no bright mass behind the title zone"),
+        portrait=("Repaint this photo as a futuristic tech-illustration portrait of the SAME person: young Chinese man, "
+                  "short black hair, thin black-framed glasses, light-blue denim shirt with a dark canvas strap, right hand "
+                  "making a peace sign. Style: sleek semi-realistic digital illustration, cool cyan rim light on the hair and "
+                  "shoulders, brushed metal and glass highlights, faint holographic sheen on the fabric, controlled colour "
+                  "palette of midnight navy / cold silver / one warm accent, crisp clean edges, no heavy texture. " + BG_RULE),
+    ),
+    "anime": dict(
+        name="日系动画 · 清爽青春",
+        positioning="清晰线条、明亮饱和、青春通透，接近新海诚式日常光，适合成长/生活方式/叙事",
+        best_for=["成长", "叙事", "生活", "情绪"],
+        prompt=dict(
+            lineage="modern Japanese anime background art, crisp line work, luminous saturated daylight, Makoto-Shinkai-like clarity",
+            light_color="bright clear daylight, saturated cerulean #4E9BD8 sky, warm sunlight #FFD98A, fresh green #7FB86A, "
+                        "soft blush #F3B7AD accents, clean white highlights",
+            material="crisp thin line art, flat anime colour with two-tone cel shading, detailed specular highlights, "
+                     "clean airy gradient sky, subtle lens flare only at the edge",
+            composition="top 32% clean gradient sky for a two-line dark title; interest in the lower third and the RIGHT edge "
+                        "(rooftops / riverside / school-yard) with a solid standing edge at the bottom right",
+            negatives="no people, no text, no watermark, no photo realism, no heavy grain, no dark murk, "
+                      "no busy detail behind the title zone"),
+        portrait=("Repaint this photo as a modern Japanese anime character illustration of the SAME person: young Chinese man, "
+                  "short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a "
+                  "peace sign. Style: crisp thin line art, bright saturated anime colour, two-tone cel shading, detailed hair "
+                  "highlights, luminous eyes behind the glasses, clean fresh look, natural anime proportions, face recognisably "
+                  "the same person. " + BG_RULE),
+    ),
+    "pixar": dict(
+        name="皮克斯 3D · 圆润亲和",
+        positioning="圆润角色、明亮日光、细腻材质，温暖亲和，适合科普/亲子/大众向",
+        best_for=["科普", "大众", "亲和", "故事"],
+        prompt=dict(
+            lineage="Pixar-style 3D animated background, rounded chunky forms, soft global illumination, warm friendly palette",
+            light_color="warm afternoon sun #FFD9A0, clear sky blue #8CC6EA, spring green #9CCB7A, terracotta #C97B5A, "
+                        "soft cream highlights, gentle bounce light",
+            material="smooth rounded 3D geometry, soft subsurface scattering, clean matte surfaces, gentle ambient occlusion, "
+                     "subtle depth of field, no harsh specular",
+            composition="top 32% soft sky with a rounded hill for a two-line dark title; rounded landscape and small props in "
+                        "the lower third and the RIGHT edge, with a firm rounded ground edge at the bottom right",
+            negatives="no people, no text, no watermark, no photo realism, no hard shadows, no neon, no clutter"),
+        portrait=("Render this photo as a Pixar-style 3D animated character of the SAME person: young Chinese man, short black "
+                  "hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making a peace sign. "
+                  "Style: rounded friendly 3D forms, soft subsurface skin, expressive stylised eyes behind the glasses, chunky "
+                  "simplified hair, matte fabric with soft folds, warm bounce light, clean cartoon shading, face recognisably "
+                  "the same person. " + BG_RULE),
+    ),
+    "guochao": dict(
+        name="红金国潮 · 喜庆华丽",
+        positioning="中国红 + 鎏金 + 传统纹样 + 现代排版，喜庆华丽，适合节日/品牌/国潮主题",
+        best_for=["节日", "品牌", "国潮", "喜庆"],
+        theme=dict(ink="#2A1414", ink2="#7A4A3A", cream="#FBF1E2", accent="#C8362B",
+                   board_fill="#FFF8EC", board_line="#E2C6A6", board_head="#F7E7D2",
+                   board_text="#4A2A1E", board_num="#B5533C", board_sub="#8A5A44",
+                   board_rowline="#E8D2B6", board_dots=["#C8362B", "#C8362B", "#C8362B"], veil=None),
+        prompt=dict(
+            lineage="Chinese New-Year guochao poster art, red and gold, traditional auspicious patterns, modern flat layout",
+            light_color="festive China red #C8362B and #A8231C, gilded gold #D9A441, warm cream paper #FBF1E2, "
+                        "ink black #2A1414 accents, soft lantern glow",
+            material="flat vector-like guochao shapes, gold foil texture on ornaments, clean cream paper ground, "
+                     "cloud-and-wave pattern, lantern and plum-blossom motifs, crisp edges",
+            composition="top 32% clean cream paper with a thin gold border for a two-line ink-black title; red-gold ornaments "
+                        "(lanterns, clouds, waves, plum blossoms) hang along the RIGHT edge and the bottom, with a solid ground "
+                        "edge at the bottom right",
+            negatives="no people, no text, no logo, no watermark, no photo realism, no neon, no western style, "
+                      "no busy pattern behind the title zone"),
+        portrait=("Repaint this photo as a guochao (Chinese trendy) flat-illustration portrait of the SAME person: young Chinese "
+                  "man, short black hair, thin black-framed glasses, light-blue denim shirt, dark canvas strap, right hand making "
+                  "a peace sign. Style: clean vector-like guochao line art, flat colour blocks, China-red and gilded-gold accent "
+                  "lighting on the edges, cream paper backdrop inside the body, gold foil detail on the strap, crisp outlines, "
+                  "festive but restrained, face recognisably the same person. " + BG_RULE),
+    ),
+}
+
+
+PACKS.update(NEW_PACKS)
 
 def api_key():
     k = os.environ.get("SENSITIME_API_KEY") or os.environ.get("SENSETIME_API_KEY")
@@ -197,7 +300,7 @@ def make_portrait(name, pack, key, force=False):
     uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
     W = (im.width // 64) * 64 or 704
     H = (im.height // 64) * 64 or 960
-    r = post("/images/edits", {"model": MODEL, "prompt": pack["portrait_prompt"],
+    r = post("/images/edits", {"model": MODEL, "prompt": pack.get("portrait_prompt") or pack.get("portrait", ""),
                                "size": f"{W}x{H}", "images": [{"image_url": uri}]}, key)
     download(r["data"][0]["url"], raw)
     rembg = Path("/tmp/segvenv/bin/python")
@@ -207,7 +310,8 @@ def make_portrait(name, pack, key, force=False):
                         f"i=Image.open(r'{raw}');o=remove(i);o.save(r'{final}')"], check=True)
         print(f"    -> {final}（rembg 抠像）")
     else:
-        cut_white(raw, final)
+        import portrait_cutout
+        portrait_cutout.cut(raw, final, 34)
 
 
 def make_meta(name, pack):
@@ -218,8 +322,9 @@ def make_meta(name, pack):
         shutil.copy2(tpl / "font.ttf", d / "font.ttf")
     doc = {"name": pack["name"], "positioning": pack["positioning"], "best_for": pack["best_for"],
            "font": "楷体（霞鹜文楷 Medium）", "prompt": pack["prompt"],
-           "portrait": {"method": "原照片图生图转该风格 + rembg 抠像", "prompt": pack["portrait_prompt"]},
-           "theme": {"ink": "#1A1712",
+           "portrait": {"method": "原照片图生图转该风格 + portrait_cutout 纯轮廓抠像",
+                "prompt": pack.get("portrait_prompt") or pack.get("portrait", "")},
+           "theme": pack.get("theme") or {"ink": "#1A1712",
                      "ink2": "#5A5248",
                      "cream": "#F3EDDF",
                      "accent": "#6E9E8B",
