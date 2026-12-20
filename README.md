@@ -4,7 +4,7 @@
 
 版式由代码拼装（PIL），AI 只负责背景、人像和"从视频里选一块画面"——标题和文字 100% 逐字可控。
 
-![三画幅示例](styles/ghibli/sample.png)
+![Jacob Cover 十二款风格实测，同一标题和白板在十二个风格包中的效果](references/cover-styles-12.png)
 
 ## 它做什么
 
