@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 
-SKILLS = ("jacob-start", "jacob-cut", "jacob-head", "jacob-layout",
+SKILLS = ("jacob-cut", "jacob-head", "jacob-layout",
           "jacob-cover", "jacob-excalidraw", "jacob-convert", "jacob-publish")
 
 
@@ -62,7 +62,7 @@ def refresh(repo, skill, check_only=False):
 def main():
     here = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, help="检查工作区中的八个 Jacob Skill")
+    parser.add_argument("--workspace", type=Path, help="检查工作区中的七个 Jacob Skill")
     parser.add_argument("--check", action="store_true", help="仅检查版本")
     args = parser.parse_args()
     if args.workspace:
