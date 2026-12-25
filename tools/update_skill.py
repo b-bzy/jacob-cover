@@ -7,10 +7,11 @@ import os
 from pathlib import Path
 import subprocess
 
-SKILLS = ("jacob-cut", "jacob-cover", "jacob-publish")
+SKILLS = ("jacob-start", "jacob-cut", "jacob-head", "jacob-layout",
+          "jacob-cover", "jacob-excalidraw", "jacob-convert", "jacob-publish")
 
 
-def git(repo, *args, check=True, timeout=25):
+def git(repo, *args, check=True, timeout=45):
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1",
                GIT_CONFIG_GLOBAL=os.devnull,
@@ -36,16 +37,21 @@ def refresh(repo, skill, check_only=False):
         local = git(repo, "rev-parse", "HEAD").stdout.strip()
         git(repo, "fetch", "--no-tags", "--no-recurse-submodules", "origin", "refs/heads/main")
         upstream = git(repo, "rev-parse", "FETCH_HEAD^{commit}").stdout.strip()
+        dirty = git(repo, "status", "--porcelain", "--untracked-files=normal").stdout
+        if local == upstream and dirty:
+            return f"提交一致 {local[:10]}，本机有工作改动"
         if local == upstream:
             return f"已是最新 {local[:10]}"
         ancestor = git(repo, "merge-base", "--is-ancestor", local, upstream, check=False)
         if ancestor.returncode != 0:
             return f"本地版本领先或已分叉 {local[:10]}，上游 {upstream[:10]}"
-        if git(repo, "status", "--porcelain", "--untracked-files=normal").stdout:
+        if dirty:
             return f"上游有更新 {upstream[:10]}，本机有工作改动"
         if check_only:
             return f"可更新 {local[:10]} → {upstream[:10]}"
-        if git(repo, "rev-parse", "HEAD").stdout.strip() != local:
+        if (git(repo, "rev-parse", "HEAD").stdout.strip() != local
+                or git(repo, "branch", "--show-current").stdout.strip() != "main"
+                or git(repo, "status", "--porcelain").stdout):
             return "检测期间本机版本已变化"
         git(repo, "merge", "--ff-only", "--no-edit", upstream, timeout=90)
         return f"已更新 {git(repo, 'rev-parse', 'HEAD').stdout.strip()[:10]}"
@@ -56,7 +62,7 @@ def refresh(repo, skill, check_only=False):
 def main():
     here = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, help="检查工作区中的三个 Jacob skill")
+    parser.add_argument("--workspace", type=Path, help="检查工作区中的八个 Jacob Skill")
     parser.add_argument("--check", action="store_true", help="仅检查版本")
     args = parser.parse_args()
     if args.workspace:
@@ -66,10 +72,12 @@ def main():
         if name not in SKILLS:
             parser.error("请显式指定含 Jacob 仓库的工作区目录")
         jobs = [(here, name)]
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+    with ThreadPoolExecutor(max_workers=min(4, len(jobs))) as pool:
         results = list(pool.map(lambda job: refresh(*job, check_only=args.check), jobs))
     for (_, name), result in zip(jobs, results):
         print(name, result)
+    if any(not result.startswith(("已是最新", "已更新", "可更新")) for result in results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

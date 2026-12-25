@@ -484,18 +484,23 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     all_ok = True
     if str(cfg.get("style", "")).lower() in ("random", "auto"):
-        # 轮转：固定顺序，每出一次往前挪一格（默认从最后一款开始，倒着走）
-        try:
-            sys.path.insert(0, str(SKILL / "tools"))
-            import pick_style
-            doc = pick_style.load(pick_style.complete_packs())
-            pack, advanced = pick_style.next_style(doc, video=cfg.get("video"))
-            cfg["style"] = pack
-            print(f"  [style] auto -> {pack}（{pick_style.name_of(pack)}）"
-                  + ("" if advanced else "　[同视频复用]"))
-        except Exception as e:
-            cfg.setdefault("style", "ghibli")
-            print(f"  [style] auto 失败，回退：{e}")
+        sys.path.insert(0, str(SKILL / "tools"))
+        import pick_style
+        mode = cfg["style"].lower()
+        packs = pick_style.complete_packs()
+        if mode == "random" and not (video and Path(video).is_file()):
+            print("  [style] 缺少可读原片，沿用独立轮转 auto")
+            mode = "auto"
+        if mode == "random":
+            packs = [p for p in packs if all((SKILL / "styles" / p / f"bg-{a}.png").is_file()
+                                               for a in ("4x3", "3x4", "16x9"))]
+            pack, advanced = pick_style.random_style(video, packs)
+        else:
+            doc = pick_style.load(packs)
+            pack, advanced = pick_style.next_style(doc, video=video)
+        cfg["style"] = pack
+        print(f"  [style] {mode} -> {pack}（{pick_style.name_of(pack)}）"
+              + ("" if advanced else "　[同视频复用]"))
     editorial = str(cfg.get("layout", "")).lower() == "editorial"
     board_icons = []
     if editorial:

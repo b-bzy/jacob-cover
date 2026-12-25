@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """按固定顺序轮转选风格：每出一次封面，往前挪一格，走完一圈回到起点。
 
-设计只有两种模式（作者 2026-12-19 定）：
+独立使用有两种模式（作者 2026-12-19 定）：
   1) 默认：轮转。顺序固定，指针每次 -1 往前走（从最后一款开始往前），到头回卷。
   2) 例外：显式指定某一款（节日/品牌等特殊需求）。指定**不推进指针**，轮转照旧。
 
@@ -20,6 +20,10 @@
   python3 tools/pick_style.py --explicit guochao     # 记一次特批（不推进指针）
 """
 import argparse
+import hashlib
+import random
+import os
+import tempfile
 import json
 import sys
 from datetime import datetime
@@ -92,6 +96,39 @@ def save(doc):
 def peek(doc):
     order = doc["order"]
     return order[doc["index"] % len(order)]
+
+
+def random_style(video, packs, state=None):
+    """Pipeline only. Keep assignments separate from the manual rotation."""
+    if not video or not Path(video).is_file() or not packs:
+        raise ValueError("联动抽取需要原片文件和完整风格包")
+    digest = hashlib.sha256()
+    with Path(video).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    key = digest.hexdigest()
+    state = state or STATE.with_name("pipeline_styles.json")
+    state.parent.mkdir(parents=True, exist_ok=True)
+    # The rendering pipeline may start several aspect ratios concurrently.
+    import fcntl
+    with state.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+        chosen = data.setdefault("videos", {})
+        if chosen.get(key) in packs:
+            return chosen[key], False
+        used = set(data.get("used", []))
+        pool = sorted(set(packs) - used)
+        if not pool:
+            pool = sorted(packs)
+            used.clear()
+        pack = random.choice(pool)
+        chosen[key] = pack
+        data["used"] = sorted(used | {pack})
+        with tempfile.NamedTemporaryFile("w", dir=state.parent, delete=False) as tmp:
+            json.dump(data, tmp, indent=2)
+        os.replace(tmp.name, state)
+        return pack, True
 
 
 def next_style(doc, video=None, advance=True):
